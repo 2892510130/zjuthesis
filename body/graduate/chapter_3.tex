@@ -660,8 +660,10 @@ FITC 变分推断模型（右下）的预测结果与 FITC GP 一致，表明在
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{onlinegp/compare_4gp.png}
-    \caption{不同 GP 模型的预测结果对比。红色曲线为预测均值，红色阴影为 $\pm 2\sigma$
-    置信区间，蓝色圆点为诱导点，叉号为训练数据。}
+    \caption{不同 GP 模型的预测结果对比（左上：标准 GP，右上：DTC GP，左下：FITC GP，
+    右下：变分 FITC GP）。红色曲线为预测均值，红色阴影为 $\pm 2\sigma$
+    置信区间，蓝色圆点为诱导点（标准 GP 不使用诱导点），叉号为训练数据；
+    为便于观察，图中只显示 $x\in[-1,21]$ 区间。}
     \label{fig:compare_4gp}
 \end{figure}
 
