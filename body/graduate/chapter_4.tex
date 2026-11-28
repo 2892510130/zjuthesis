@@ -575,7 +575,7 @@ $M=40$作为默认配置，在预测精度提升的同时保持了计算复杂�
 2步（100\,ms）的固定延迟，即控制器在第$k$步执行的实际为第$k-2$步
 计算得到的控制指令，模拟实际系统中通信链路延迟导致的模型失配场景。
 单侧驱动力不足工况：通过对左右轮效率系数分别设置为
-$\eta_L = 0.95$、$\eta_R = 1.00$来模拟单侧执行器部分失效，
+$\eta_L = 0.925$、$\eta_R = 1.00$来模拟单侧执行器部分失效，
 实际输出的线速度与角速度由下式计算：
 \begin{equation}
     v = \frac{2v_{\text{cmd}}(\eta_R + \eta_L) 
@@ -594,6 +594,10 @@ $\eta_L = 0.95$、$\eta_R = 1.00$来模拟单侧执行器部分失效，
     \varepsilon_v,\, \varepsilon_\omega \sim \mathcal{N}(0,\, 0.01^2).
 \end{equation}
 
+数据与训练流程如下：先在目标工况下由名义 MPC 闭环运行一次，逐步记录残差与状态—控制输入并构造增广回归量，
+再用该数据离线训练两个独立的 FITC 稀疏高斯过程（初始诱导点 40 个，超参数由 GPy 以最大边缘似然在 10 次重启内寻优），
+最后在同一工况下以训练好的模型执行闭环控制。为避免单次随机实现带来的偶然性，每组配置重复 3 次不同随机种子并取均值。
+
 仿真实验中的参考跟踪路径由多段三阶贝塞尔曲线连接构成，形成类圆形的闭合路径，并保证了路径的连续性与光滑性。在此基础上，参考速度
 与加速度等运动参数首先通过S型曲线规划方法获得多段粗略轨迹，随后采用Zhang等\cite{Zhang_2019}的方法进行优化，从而生成满足连续性及最大曲率约束的可执行轨迹。
 
@@ -602,56 +606,32 @@ $\eta_L = 0.95$、$\eta_R = 1.00$来模拟单侧执行器部分失效，
 \textbf{通信延迟工况} \quad
 在100\,ms通信延迟工况下，名义模型MPC由于无法补偿控制指令的传输延迟，
 控制器在每个时间步均基于过时的状态反馈执行滚动优化，导致跟踪误差在
-闭环中持续积累，最终横向误差与航向误差分别发散至0.506\,m和0.415\,rad（见\autoref{fig:delay3n_comparison}），
-机器人彻底偏离参考轨迹。这一现象表明，在存在显著通信延迟的场景下，
-仅依赖名义运动学模型的MPC不具备足够的鲁棒性。相比之下，零阶GP-MPC
-与一阶GP-MPC均能稳定跟踪参考轨迹，验证了GP残差补偿机制对延迟引起
-的模型失配的有效修正能力。
+闭环中持续积累，横向误差最大值达到0.507\,m并因超过0.5\,m的判据而提前终止（见\autoref{fig:delay3n_comparison}）。
+这一现象表明，在存在显著通信延迟的场景下，仅依赖名义运动学模型的MPC不具备足够的鲁棒性。
+相比之下，三种GP-MPC配置均能稳定跟踪参考轨迹，验证了GP残差补偿机制对延迟引起的
+模型失配具有修正能力。
 
-\autoref{fig:delay3n_comparison} 展示了三种方法在带噪声延迟工况下的控制
-仿真效果，\autoref{fig:delay3n_error} 给出了对应的轨迹跟踪曲线与误差曲线，
-定量结果汇总于\autoref{tab:sim_results}。
+\autoref{fig:delay3n_comparison} 展示了名义模型、零阶与一阶GP-MPC在带噪声延迟工况下的轨迹跟踪效果，
+\autoref{fig:delay3n_error} 给出对应的横向误差与航向误差曲线，定量结果汇总于\autoref{tab:sim_results}。
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_nominal.png}
-        \caption{名义模型}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained_g.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声通信延迟工况下三种方法的轨迹跟踪效果对比。}
+    \includegraphics[width=\linewidth]{gpmpc/sim_traj_delay.pdf}
+    \caption{带噪声通信延迟工况下三种方法的轨迹跟踪效果对比（自左至右：名义模型、零阶GP-MPC、一阶GP-MPC）。}
     \label{fig:delay3n_comparison}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_nominal_error.png}
-        \caption{名义模型}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained_error.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained_g_error.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声通信延迟工况下三种方法的控制效果（上）及横向误差（红色）
-    与航向误差（橙色）曲线（下）。}
+    \includegraphics[width=\linewidth]{gpmpc/sim_err_delay.pdf}
+    \caption{带噪声通信延迟工况下三种方法的横向误差（红色）与航向误差（橙色）曲线。}
     \label{fig:delay3n_error}
 \end{figure}
+
+由\autoref{tab:sim_results} 可见，GP 残差补偿把名义模型的发散行为完全消除，横向误差均值降至 2\,mm 以内。
+为进一步区分离线训练与在线更新各自的贡献，表中同时给出冻结后验的配置：关闭在线更新时横向误差均值为
+1.92\,mm，开启后降至 1.43\,mm，降幅约 25\%，说明在线更新能够持续修正后验、使之对齐当前工况的残差分布；
+一阶近似在此基础上进一步降至 1.32\,mm，但单步计算时间由 14.7\,ms 增至 29.1\,ms，约为零阶方案的两倍。
 
 在残差预测精度方面，\autoref{fig:delay3n_dvdw} 对比了名义模型与GP模型对
 线速度残差$\Delta v$和角速度残差$\Delta \omega$的预测误差曲线，
@@ -678,58 +658,27 @@ $\Delta v$和$\Delta \omega$的预测误差相较于名义模型分别降低约7
 $\Delta \omega$方向的改善幅度（37.5\%）亦较为明显，但$\Delta v$方向的
 预测误差（0.159）反而高于其对应的名义预测基准（0.082），
 这可能与该方向残差的非线性程度较高、零阶近似的线性化误差较大有关。
-在控制精度上，两种GP-MPC方案的横向误差均值均在0.003\,m以内，
-相互差异较小，说明两种近似方案在该工况下均能实现有效的模型失配补偿，
-控制性能的差距较残差预测精度的差距更为有限。
 
 \textbf{单侧驱动力不足工况} \quad
-在单侧车轮驱动力不足工况下，名义模型MPC虽未发生轨迹发散，
+在单侧车轮驱动力不足工况（$\eta_L = 0.925$、$\eta_R = 1.00$）下，名义模型MPC虽未发生轨迹发散，
 但由于执行器部分失效导致系统动力学特性产生持续偏移，横向误差均值
-达到0.030\,m，最大横向误差为0.041\,m，反映出名义模型对此类故障工况
+达到30.5\,mm，最大横向误差为40.1\,mm，反映出名义模型对此类故障工况
 的补偿能力不足。
 
-\autoref{fig:badn_comparison}、\autoref{fig:badn_error} 和
-\autoref{fig:badn_dvdw} 分别展示了三种方法在带噪声驱动力不足工况下的
-轨迹跟踪效果、误差曲线与残差预测对比。
+\autoref{fig:badn_comparison}、\autoref{fig:badn_error}
+分别展示了三种方法在带噪声驱动力不足工况下的轨迹跟踪效果与误差曲线。
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_nominal.png}
-        \caption{名义模型}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained_g.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声单侧驱动力不足工况下三种方法的轨迹跟踪效果对比。}
+    \includegraphics[width=\linewidth]{gpmpc/sim_traj_badwheel.pdf}
+    \caption{带噪声单侧驱动力不足工况下三种方法的轨迹跟踪效果对比（自左至右：名义模型、零阶GP-MPC、一阶GP-MPC）。}
     \label{fig:badn_comparison}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_nominal_error.png}
-        \caption{名义模型}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained_error.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.32\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained_g_error.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声单侧驱动力不足工况下三种方法的控制效果（上）及
-    横向误差（红色）与航向误差（橙色）曲线（下）。}
+    \includegraphics[width=\linewidth]{gpmpc/sim_err_badwheel.pdf}
+    \caption{带噪声单侧驱动力不足工况下三种方法的横向误差（红色）与航向误差（橙色）曲线。}
     \label{fig:badn_error}
 \end{figure}
 
@@ -748,8 +697,10 @@ $\Delta \omega$方向的改善幅度（37.5\%）亦较为明显，但$\Delta v$�
     \label{fig:badn_dvdw}
 \end{figure}
 
-在该工况下，两种GP-MPC方法均将横向误差均值压缩至0.002\,m以内，
-相较于名义模型降幅超过93\%，控制效果得到显著改善。
+在该工况下，GP 残差补偿将横向误差均值压缩至 2.0\,mm 以内，相较于名义模型的 30.5\,mm 降幅超过 93\%。
+在线更新带来的增益为 1.98\,mm 降至 1.67\,mm（约 16\%）；一阶近似的优势更为明显，均值进一步降至 1.16\,mm，
+较零阶更新方案再降约 31\%，说明当残差主要表现为随工况缓变的偏置时，把 GP 均值关于状态的一阶梯度
+引入预测模型能够带来更直接的控制收益。
 在残差预测方面，由\autoref{tab:dvdw_results} 可见，两种方法对
 $\Delta \omega$的预测误差均实现大幅压缩，改善幅度超过92\%，
 反映出GP模型对执行器异常所引起的角速度动态偏移具有较强的学习能力。
@@ -757,9 +708,6 @@ $\Delta \omega$的预测误差均实现大幅压缩，改善幅度超过92\%，
 $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%），
 说明观测噪声对一阶近似的均值传播修正存在一定干扰，
 但即便在有噪声条件下，一阶方案仍优于或与零阶方案相当。
-在控制精度上，一阶GP-MPC的横向误差均值（0.000783\,m）略优于
-零阶（0.001320\,m），表明更精确的不确定性传播对最终控制性能
-有一定的正向贡献。
 
 \textbf{综合对比与小结} \quad 
 \autoref{tab:sim_results} 与\autoref{tab:dvdw_results} 分别汇总了
@@ -767,36 +715,31 @@ $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%）�
 
 \begin{table}[htbp]
 \centering
-\caption{仿真实验控制精度汇总}
+\caption{仿真实验：在线学习机制消融与跟踪精度对比（有噪声，3 次重复的均值）}
 \label{tab:sim_results}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{llcccccc}
+\begin{tabular}{llcccc}
     \toprule
-    \multirow{2}{*}{工况} & \multirow{2}{*}{方法}
-        & \multicolumn{3}{c}{有噪声}
-        & \multicolumn{3}{c}{无噪声} \\
-    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
-    & & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)}
-      & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)} \\
+    工况 & 配置 & 均值$|\bar d|$ (mm) & 最大$|d|$ (mm) & 均值$|\bar\theta_e|$ (rad) & 时间 (ms/步) \\
     \midrule
-    \multirow{3}{*}{延迟工况}
-     & 名义模型    & 0.0558 & 0.2188 & 0.5063
-                  & 0.0526 & 0.2079 & 0.5058 \\
-     & 零阶GP-MPC & 0.0028 & \textbf{0.0065} & 0.0095
-                  & 0.0028 & \textbf{0.0097} & \textbf{0.0060} \\
-     & 一阶GP-MPC & \textbf{0.0027} & 0.0075 & \textbf{0.0071}
-                  & \textbf{0.0025} & 0.0106 & 0.0087 \\
+    \multirow{5}{*}{通信延迟}
+     & 名义 MPC        & 69.94 & 503.4 & 0.2661 & 7.9 \\
+     & 零阶\,GP 冻结   & 1.92  & 6.23  & 0.0081 & 14.1 \\
+     & 零阶\,GP 更新   & 1.43  & 3.80  & 0.0056 & 14.7 \\
+     & 零阶\,GP 更新+扩充 & 1.43 & 3.80 & 0.0056 & 14.9 \\
+     & 一阶\,GP 更新+扩充 & \textbf{1.32} & \textbf{3.31} & \textbf{0.0048} & 29.1 \\
     \midrule
-    \multirow{3}{*}{驱动力不足}
-     & 名义模型    & 0.0297 & 0.0248 & 0.0411
-                  & 0.0291 & 0.0212 & 0.0422 \\
-     & 零阶GP-MPC & 0.0013 & 0.0058 & 0.0030
-                  & 0.0018 & \textbf{0.0034} & \textbf{0.0042} \\
-     & 一阶GP-MPC & \textbf{0.0008} & \textbf{0.0054} & \textbf{0.0022}
-                  & \textbf{0.0018} & 0.0044 & 0.0043 \\
+    \multirow{5}{*}{驱动力不足}
+     & 名义 MPC        & 30.45 & 40.1  & 0.0157 & 7.2 \\
+     & 零阶\,GP 冻结   & 1.98  & 5.30  & 0.0059 & 14.2 \\
+     & 零阶\,GP 更新   & 1.67  & 4.73  & 0.0060 & 14.3 \\
+     & 零阶\,GP 更新+扩充 & 1.67 & 4.73 & 0.0060 & 14.3 \\
+     & 一阶\,GP 更新+扩充 & \textbf{1.16} & \textbf{3.15} & \textbf{0.0052} & 28.6 \\
     \bottomrule
 \end{tabular}
+\par\vspace{2pt}
+{\footnotesize 注：每格为 3 次独立随机种子的均值；延迟工况下名义 MPC 在 223--306 步之间因横向误差超过 0.5\,m 而终止，其统计区间短于其余配置。}
 \end{table}
 
 \begin{table}[htbp]
@@ -826,17 +769,22 @@ $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%）�
 综合两组实验，可以得出以下结论。
 
 \begin{enumerate}
-    \item \textbf{GP 补偿的必要性}：在通信延迟工况下，GP 残差补偿将名义模型的发散行为完全消除；
-    在驱动力不足工况下，横向误差均值降低幅度超过 93\%。两组实验均表明，基于 GP 的残差学习能够有效
-    弥补名义模型在异常工况下的动力学失配，是提升 MPC 鲁棒性的关键手段。
+    \item \textbf{GP 补偿的必要性}：在通信延迟工况下，GP 残差补偿将名义模型的发散行为完全消除，
+    横向误差均值由 0.070\,m 降至 2\,mm 以内；在驱动力不足工况下，横向误差均值降幅超过 93\%。
+    两组实验均表明，基于 GP 的残差学习能够有效弥补名义模型在异常工况下的动力学失配，
+    是提升 MPC 鲁棒性的关键手段。
 
-    \item \textbf{零阶与一阶近似的比较}：一阶 GP-MPC 在残差预测精度上整体优于零阶 GP-MPC，尤其在无噪声
-    条件下优势更为突出；然而在控制精度层面两者差距较小，说明一阶近似对预测质量的提升并未等比例转化为
-    控制性能的提升，零阶近似在计算开销更低的前提下已能取得接近的控制效果。
+    \item \textbf{在线更新的增益}：当训练数据与运行工况一致时，冻结 GP 后验的配置已能消除大部分失配；
+    开启在线更新可进一步将横向误差均值降低 25\%（延迟工况）与 16\%（驱动力不足工况），
+    说明递推更新对残差分布中的时变部分仍有补偿作用。
 
-    \item \textbf{噪声鲁棒性}：有噪声与无噪声条件下各方法的控制精度相对排序高度一致，有噪声场景下的
-    残差预测精度有所下降但仍保持显著改善，表明所提 GP-MPC 框架对观测噪声具有良好的鲁棒性，具备在
-    真实环境中部署的基础条件。
+    \item \textbf{零阶与一阶近似的取舍}：一阶近似在驱动力不足工况下优势明显（较零阶再降约 31\%），
+    在延迟工况下仅小幅改善，而单步计算时间约为零阶的两倍；考虑机载平台的计算预算，
+    零阶方案在精度与效率之间更为均衡。
+
+    \item \textbf{诱导点扩充的触发条件}：两组工况的训练域与运行域一致，扩充判据几乎不被触发
+    （诱导点数量仅由 40 增至 41），其控制精度与“仅更新”配置完全一致；这与第 3 章的结论相互印证，
+    即诱导点扩充主要服务于跨域场景。
 \end{enumerate}
 
 \subsubsection{在线学习与自适应更新}
