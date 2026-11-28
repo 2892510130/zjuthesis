@@ -320,10 +320,10 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 与传统的参数化回归方法不同，GPR 不假设具体的函数形式，而是通过协方差函数（核函数）刻画输入空间
 中不同点之间的相关性，从而在给定观测数据下构建函数分布的后验。高斯过程回归的建模示例见\autoref{fig:gpr_intro}。
 
-\begin{figure}
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=.6\linewidth]{back/gpr.png}
-    \caption{\label{fig:gpr_intro}高斯过程回归在无噪声数据中的预测\cite{gpr_intro}}
+    \caption{高斯过程回归在无噪声数据中的预测\cite{gpr_intro}}\label{fig:gpr_intro}
 \end{figure}
 
 高斯过程完全由其均值函数和协方差函数来表示\cite{gpml}。

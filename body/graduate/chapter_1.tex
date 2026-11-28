@@ -81,7 +81,7 @@ liu2014safe_set_control, rosolia2019autonomous_racing_lmpc}等模块中引入学
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=.75\linewidth]{survey/rmpc_smpc.png}
-    \caption{\label{fig:rmpc_smpc}鲁棒控制（左）和随机控制（右）的建模对比\cite{survey_lb_mpc}}
+    \caption{鲁棒控制（左）和随机控制（右）的建模对比\cite{survey_lb_mpc}}\label{fig:rmpc_smpc}
 \end{figure}
 
 为了在学习过程中保证安全性，模型预测安全过滤器（Model Predictive Safety Filter）被引入LB-MPC框架
@@ -111,10 +111,13 @@ LB-MPC方法的主要优势在于：能够在复杂非线性系统中获得比�
 以及蒙特卡洛积分等。
 也有研究通过引入Lipschitz上界构建多步预测的置信超椭球，用于安全关键系统中的约束紧缩\cite{Koller2018}。
 
+\autoref{fig:overall_show} 给出了 GP-MPC 的建模示意：绿色圆圈表示各预测时刻 GP 预测的 $1-\sigma$ 不确定度，
+可以看出不确定性随预测步长逐步累积，这正是多步预测中需要专门处理不确定性传播的原因。
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=.75\linewidth]{survey/gpmpc_overall.png}
-    \caption{\label{fig:overall_show}GP-MPC 的建模演示，绿色圆圈为每个预测点的$1-\sigma$不确定度}
+    \caption{GP-MPC 的建模演示，绿色圆圈为每个预测点的$1-\sigma$不确定度}\label{fig:overall_show}
 \end{figure}
 
 闭环安全性保证是GP-MPC走向实用的关键。由于GP预测带有概率性质，系统约束通常以概率约束（chance constraint）的形式表达，
@@ -237,7 +240,7 @@ Meier等人\cite{Meier_2016_drift, Meier_2015_drift}针对非平稳动力学场�
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1.0\linewidth]{survey/paper_layout.png}
-    \caption{\label{fig:paper_layout} 论文结构图}
+    \caption{论文结构图}\label{fig:paper_layout}
 \end{figure}
 
 第一章为绪论。首先阐述自动驾驶与智能控制的研究背景与现实意义，分析端到端控制方法与传统基于模型控制方法各自的优势与局限，

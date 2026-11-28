@@ -19,7 +19,7 @@
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1.0\linewidth]{gpmpc/gpmpc_framework.png}
-    \caption{\label{fig:gpmpc_framework} GP-MPC整体框架与流程图}
+    \caption{GP-MPC整体框架与流程图}\label{fig:gpmpc_framework}
 \end{figure}
 
 \textbf{预测残差的生成。}
@@ -766,15 +766,16 @@ $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%）�
 \centering
 \caption{仿真实验控制精度汇总}
 \label{tab:sim_results}
-\resizebox{\textwidth}{!}{%
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcccccc}
     \toprule
     \multirow{2}{*}{工况} & \multirow{2}{*}{方法}
         & \multicolumn{3}{c}{有噪声}
         & \multicolumn{3}{c}{无噪声} \\
     \cmidrule(lr){3-5} \cmidrule(lr){6-8}
-    & & 均值横向 (m) & 均值航向 (rad) & 最大横向 (m)
-      & 均值横向 (m) & 均值航向 (rad) & 最大横向 (m) \\
+    & & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)}
+      & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)} \\
     \midrule
     \multirow{3}{*}{延迟工况}
      & 名义模型    & 0.0558 & 0.2188 & 0.5063
@@ -792,8 +793,7 @@ $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%）�
      & 一阶GP-MPC & \textbf{0.0008} & \textbf{0.0054} & \textbf{0.0022}
                   & \textbf{0.0018} & 0.0044 & 0.0043 \\
     \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
 \begin{table}[htbp]
@@ -914,15 +914,15 @@ Exp3
 \centering
 \caption{方差感知权重消融实验结果（通信延迟工况，一阶GP-MPC）}
 \label{tab:aware_results}
-\resizebox{\textwidth}{!}{%
+\small
 \begin{tabular}{lcccccc}
     \toprule
     \multirow{2}{*}{$(\lambda_v,\,\lambda_\omega)$}
         & \multicolumn{3}{c}{有噪声}
         & \multicolumn{3}{c}{无噪声} \\
     \cmidrule(lr){2-4} \cmidrule(lr){5-7}
-    & 均值横向 (m) & 均值航向 (rad) & 最大横向 (m)
-    & 均值横向 (m) & 均值航向 (rad) & 最大横向 (m) \\
+    & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)}
+    & \makecell{均值横向\\(m)} & \makecell{均值航向\\(rad)} & \makecell{最大横向\\(m)} \\
     \midrule
     $(0,\;0)$   & 0.002712 & 0.013277 & 0.013780
                 & 0.002554 & 0.010579 & 0.008711 \\
@@ -933,8 +933,7 @@ Exp3
     $(10,\;10)$ & 0.001786 & 0.006685 & 0.003623
                 & 0.001030 & \textbf{0.002995} & 0.002421 \\
     \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
 由\autoref{tab:aware_results}可见，引入方差感知项后，各项控制精度指标
@@ -1049,7 +1048,7 @@ AGV沿固定封闭参考轨迹行驶，轨迹是一段三阶贝塞尔曲线，�
 \centering
 \caption{实车实验控制精度与预测精度汇总}
 \label{tab:real_ctrl}
-\resizebox{\textwidth}{!}{%
+\small
 \begin{tabular}{llcccc}
     \toprule
     \multirow{2}{*}{工况} & \multirow{2}{*}{方法}
@@ -1061,7 +1060,7 @@ AGV沿固定封闭参考轨迹行驶，轨迹是一段三阶贝塞尔曲线，�
     \midrule
     正常工况（基线）& 名义 MPC        & 2.5  & 0.005 & —    & —     \\
     \midrule
-    \multirow{4}{*}{50ms 延迟}
+    \multirow{4}{*}{50\,ms 延迟}
      & 名义 MPC        & 5.0  & 0.018 & —     & —     \\
      & 零阶（默认）   & \textbf{2.6}  & \textbf{0.009} & 61.61 & \textbf{42.93} \\
      & 零阶（训练） & 3.4  & 0.011 & \textbf{63.30} & 28.92 \\
@@ -1073,8 +1072,7 @@ AGV沿固定封闭参考轨迹行驶，轨迹是一段三阶贝塞尔曲线，�
      & 零阶（训练） & 4.0  & 0.007 & 80.95 & 85.54 \\
      & 一阶（训练） & \textbf{3.0}  & \textbf{0.005} & \textbf{82.94} & \textbf{88.62} \\
     \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \par\vspace{2pt}
 {\footnotesize 注：表中“默认”指核函数超参数取全 1 默认值、未经离线训练；“训练”指超参数经离线最大似然估计训练后固定不再更新。}
 \end{table}
@@ -1115,13 +1113,13 @@ $\omega$ 方向（18\%\textasciitilde43\%），
     \centering
     \includegraphics[width=\linewidth]{gpmpc/fig3_online_learning.pdf}
     \caption{在线非增量更新预测精度随轮次变化。
-             (a) 50ms 延迟，零阶（默认）；
+             (a) 50\,ms 延迟，零阶（默认）；
              (b) 单侧驱动力不足，零阶（默认）；
              (c) 单侧驱动力不足，一阶（默认）。}
     \label{fig:online_learning_real}
 \end{figure}
  
-\textbf{50ms 延迟工况} \quad
+\textbf{50\,ms 延迟工况} \quad
 如 \autoref{fig:online_learning_real}(a) 所示，经过两轮在线更新，
 $v$ 的预测改善从第 0 轮的 61.11\% 单调升至第 2 轮的 70.12\%，
 $\omega$ 从 42.93\% 升至 56.75\%，对应最优跟踪误差
@@ -1154,7 +1152,7 @@ GP 后验尚未充分收敛时，一阶传播会放大均值偏差对优化目�
     工况 & 方法 & 最优轮次
         & $|\bar d|$ (mm) & $|\bar \theta_e|$ (rad) \\
     \midrule
-    50ms 延迟 & 零阶（默认） & 1 & 2.1 & 0.0047 \\
+    50\,ms 延迟 & 零阶（默认） & 1 & 2.1 & 0.0047 \\
     \multirow{2}{*}{单侧驱动力不足}
               & 零阶（默认） & 1 & 2.0 & 0.0070 \\
               & 一阶（默认） & 3 & 3.7 & 0.0105 \\
@@ -1198,7 +1196,7 @@ GP 后验尚未充分收敛时，一阶传播会放大均值偏差对优化目�
 \label{tab:real_time}
 \begin{tabular}{ccc}
     \toprule
-    实验设置 & 平均运算时间（ms） & 95\%运算时间（ms） \\
+    实验设置 & 平均运算时间 (ms) & 95\% 运算时间 (ms) \\
     \midrule
     名义MPC & 8.95 & 14.65 \\
     零阶GP-MPC & 13.72 & 25.18 \\
