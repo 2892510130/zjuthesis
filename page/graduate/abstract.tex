@@ -17,7 +17,7 @@
 \end{enumerate}
 
 在通信延迟与单侧驱动力不足两类典型模型失配场景下开展仿真与实物实验。实验结果表明：在回归性能方面，所提出的在线稀疏高斯过程回归方法相较于多种基线方法及标准高斯
-过程，在跨域在线更新场景下预测精度最优、在各场景下单步更新耗时最低，综合性能更优；在控制性能方面，与传统MPC控制器相比，所提出的GP-MPC框架在轨迹跟踪精度与模型失配在线补偿能力方面均取得显著提升，
+过程，在跨域在线更新场景下 RMSE 与 MAE 最优、在各场景下单步更新耗时最低，综合性能更优；在控制性能方面，与传统MPC控制器相比，所提出的GP-MPC框架在轨迹跟踪精度与模型失配在线补偿能力方面均取得显著提升，
 验证了该方法的有效性与可部署性。
 
 \textbf{关键词：} 模型预测控制；高斯过程回归；在线学习；移动机器人；自适应控制
@@ -51,7 +51,7 @@ With the rapid development of intelligent transportation systems and autonomous 
 
 Simulations and real-world experiments are conducted under two representative model mismatch scenarios, namely communication delay and
 unilateral actuation degradation. The results show that, in terms of regression performance, the proposed online sparse GPR method
-achieves the best prediction accuracy among the compared online methods in the cross-domain update scenario and the lowest per-step
+achieves the lowest RMSE and MAE among the compared online methods in the cross-domain update scenario and the lowest per-step
 update time in all scenarios, giving the best overall performance. In terms of control performance, compared with the conventional MPC
 controller, the proposed GP-MPC framework achieves significant improvements in trajectory tracking accuracy and online compensation
 capability for model mismatch, thereby validating its effectiveness and deployability.
