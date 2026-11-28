@@ -12,6 +12,7 @@
 | 图 4.6 / 4.7（驱动力不足工况轨迹、误差） | 同上 | `sim_traj_badwheel.pdf`、`sim_err_badwheel.pdf` |
 | 表 4.2（残差预测误差） | `eval_residual.py` | `log/sweep/residual_{delay,bad_wheel}.csv` |
 | 图 4.5 / 4.8（残差预测对比） | `eval_residual.py` | `figure/gpmpc/sim_residual_{delay,badwheel}.pdf` |
+| 表 4.3、图 4.9（在线学习/十轮自适应） | `unlearn_rounds.py` | `log/sweep/ul_rounds.csv`；`figure/gpmpc/{lateral,heading}_error.pdf` |
 
 ## 复现命令
 
@@ -29,6 +30,9 @@ python -m play.make_figures --outdir ../zjuthesis/figure/gpmpc
 
 python -m play.eval_residual --scenario delay     --params-tag delay3       --figure-dir ../zjuthesis/figure/gpmpc
 python -m play.eval_residual --scenario bad_wheel --params-tag bad_wheel925 --figure-dir ../zjuthesis/figure/gpmpc
+
+# 4.6.2.3 在线学习（十轮、四类配置；第 0 轮 fit 不更新，第 1 轮起 read + 变分更新）
+python -m play.unlearn_rounds --rounds 10 --figure-dir ../zjuthesis/figure/gpmpc
 ```
 
 详细说明见 `GPRController/play/SWEEP.md`。
