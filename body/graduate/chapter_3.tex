@@ -747,7 +747,7 @@ ASGP算法的遗忘参数~$\lambda$~设置为~$0.99$，诱导点扩充阈值参�
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{onlinegp/compare_in_same.png}
-    \caption{不同在线GP模型在原数据域执行非增量更新的预测效果}
+    \caption{不同在线GP模型在原数据域执行非增量更新的预测效果。图中叉号为训练数据，灰色小点为更新数据，蓝色圆点为诱导点，红色曲线与阴影分别为预测均值与 $\pm 2\sigma$ 置信区间。}
     \label{fig:compare_in_same}
 \end{figure}
 
@@ -782,7 +782,7 @@ OSVGP相较于Standard GP基线在RMSE、MAE和NLL上分别提升了54.7\%、54.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{onlinegp/compare_no_same.png}
-    \caption{不同在线GP模型在新数据域执行非增量更新的预测效果}
+    \caption{不同在线GP模型在新数据域执行非增量更新的预测效果。图中叉号为训练数据，灰色小点为更新数据，蓝色圆点为诱导点，红色曲线与阴影分别为预测均值与 $\pm 2\sigma$ 置信区间。}
     \label{fig:compare_no_same}
 \end{figure}
 
@@ -824,7 +824,7 @@ Standard GP之间，整体稳定但缺乏竞争力。上述结果表明，OSVGP�
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{onlinegp/compare_online.png}
-    \caption{不同在线GP模型在新数据域执行增量与非增量更新的预测效果对比}
+    \caption{不同在线GP模型在新数据域执行增量与非增量更新的预测效果对比。图中叉号为训练数据，灰色小点为更新数据，蓝色圆点为初始诱导点，蓝色三角为在线新增的诱导点，红色曲线与阴影分别为预测均值与 $\pm 2\sigma$ 置信区间。}
     \label{fig:compare_online}
 \end{figure}
 
