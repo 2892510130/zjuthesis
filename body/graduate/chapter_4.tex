@@ -633,31 +633,20 @@ $\eta_L = 0.925$、$\eta_R = 1.00$来模拟单侧执行器部分失效，
 1.92\,mm，开启后降至 1.43\,mm，降幅约 25\%，说明在线更新能够持续修正后验、使之对齐当前工况的残差分布；
 一阶近似在此基础上进一步降至 1.32\,mm，但单步计算时间由 14.7\,ms 增至 29.1\,ms，约为零阶方案的两倍。
 
-在残差预测精度方面，\autoref{fig:delay3n_dvdw} 对比了名义模型与GP模型对
-线速度残差$\Delta v$和角速度残差$\Delta \omega$的预测误差曲线，
+在残差预测精度方面，\autoref{fig:delay3n_dvdw} 给出了实测残差与 GP 预测随时间的变化，
 定量结果汇总于\autoref{tab:dvdw_results}。
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.48\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained_dvdw.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.48\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/delay3n_trained_g_dvdw.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声通信延迟工况下名义模型预测与GP模型预测的残差对比。}
+    \includegraphics[width=0.8\linewidth]{gpmpc/sim_residual_delay.pdf}
+    \caption{带噪声通信延迟工况下的残差预测：灰色为实测残差，彩色为 GP 预测（上：$\Delta v$，下：$\Delta \omega$）。}
     \label{fig:delay3n_dvdw}
 \end{figure}
 
-由\autoref{tab:dvdw_results} 可见，在有噪声条件下，一阶GP-MPC对
-$\Delta v$和$\Delta \omega$的预测误差相较于名义模型分别降低约70.0\%和
-76.2\%，展现出对延迟工况残差动力学的较强学习能力。零阶GP-MPC在
-$\Delta \omega$方向的改善幅度（37.5\%）亦较为明显，但$\Delta v$方向的
-预测误差（0.159）反而高于其对应的名义预测基准（0.082），
-这可能与该方向残差的非线性程度较高、零阶近似的线性化误差较大有关。
+由\autoref{tab:dvdw_results} 可见，以“残差恒为零”的名义预测为基准，GP 在有噪声条件下将
+$\Delta v$ 与 $\Delta \omega$ 的预测误差分别降低 46.5\% 与 46.7\%，在无噪声条件下分别降低
+74.8\% 与 86.4\%，表明其对延迟引起的速度与角速度偏差具有一致的学习能力；
+噪声是限制预测精度的主要因素，也解释了为何仿真中“有噪声”与“无噪声”的控制精度存在差别。
 
 \textbf{单侧驱动力不足工况} \quad
 在单侧车轮驱动力不足工况（$\eta_L = 0.925$、$\eta_R = 1.00$）下，名义模型MPC虽未发生轨迹发散，
@@ -684,16 +673,8 @@ $\Delta \omega$方向的改善幅度（37.5\%）亦较为明显，但$\Delta v$�
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}{0.48\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained_dvdw.png}
-        \caption{零阶GP-MPC}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.48\textwidth}
-        \includegraphics[width=\linewidth]{gpmpc/badn_trained_g_dvdw.png}
-        \caption{一阶GP-MPC}
-    \end{subfigure}
-    \caption{带噪声单侧驱动力不足工况下名义模型预测与GP模型预测的残差对比。}
+    \includegraphics[width=0.8\linewidth]{gpmpc/sim_residual_badwheel.pdf}
+    \caption{带噪声单侧驱动力不足工况下的残差预测：灰色为实测残差，彩色为 GP 预测（上：$\Delta v$，下：$\Delta \omega$）。}
     \label{fig:badn_dvdw}
 \end{figure}
 
@@ -701,13 +682,10 @@ $\Delta \omega$方向的改善幅度（37.5\%）亦较为明显，但$\Delta v$�
 在线更新带来的增益为 1.98\,mm 降至 1.67\,mm（约 16\%）；一阶近似的优势更为明显，均值进一步降至 1.16\,mm，
 较零阶更新方案再降约 31\%，说明当残差主要表现为随工况缓变的偏置时，把 GP 均值关于状态的一阶梯度
 引入预测模型能够带来更直接的控制收益。
-在残差预测方面，由\autoref{tab:dvdw_results} 可见，两种方法对
-$\Delta \omega$的预测误差均实现大幅压缩，改善幅度超过92\%，
-反映出GP模型对执行器异常所引起的角速度动态偏移具有较强的学习能力。
-一阶GP-MPC在无噪声条件下的残差预测精度（$\Delta v$降低99.8\%，
-$\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%），
-说明观测噪声对一阶近似的均值传播修正存在一定干扰，
-但即便在有噪声条件下，一阶方案仍优于或与零阶方案相当。
+在残差预测方面，由\autoref{tab:dvdw_results} 可见，GP 对 $\Delta \omega$ 的预测误差降低了
+94.3\%、对 $\Delta v$ 降低 79.0\%（有噪声）；在无噪声条件下分别达到 97.8\% 与 93.3\%。
+与延迟工况相比，此处残差主要表现为随执行器效率下降而产生的准稳态偏置，更易被 GP 拟合，
+因此改善幅度更大，这与两种工况下控制精度改善幅度的差异也是一致的。
 
 \textbf{综合对比与小结} \quad 
 \autoref{tab:sim_results} 与\autoref{tab:dvdw_results} 分别汇总了
@@ -744,26 +722,28 @@ $\Delta \omega$降低99.9\%）显著优于有噪声条件（57.4\%，93.9\%）�
 
 \begin{table}[htbp]
 \centering
-\caption{仿真实验残差预测精度对比（相较名义模型预测误差降低百分比）}
+\caption{GP 对残差动力学的预测误差（名义预测指残差恒为零）}
 \label{tab:dvdw_results}
-\begin{tabular}{llcccc}
+\small
+\begin{tabular}{llcccccc}
     \toprule
-    \multirow{2}{*}{工况} & \multirow{2}{*}{方法}
-        & \multicolumn{2}{c}{无噪声}
-        & \multicolumn{2}{c}{有噪声} \\
-    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
-    & & $\Delta v$ & $\Delta \omega$
-      & $\Delta v$ & $\Delta \omega$ \\
+    \multirow{2}{*}{工况} & \multirow{2}{*}{通道}
+        & \multicolumn{3}{c}{有噪声}
+        & \multicolumn{3}{c}{无噪声} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+    & & 名义 & GP & 改善 & 名义 & GP & 改善 \\
     \midrule
     \multirow{2}{*}{延迟工况}
-     & 零阶GP-MPC & -110.0\%          & 71.6\%          & $-$94.7\% & 37.5\%          \\
-     & 一阶GP-MPC & \textbf{80.0\%} & \textbf{97.8\%} & \textbf{70.0\%}   & \textbf{76.2\%} \\
+     & $\Delta v$       & 0.0867 & 0.0464 & 46.5\% & 0.0419 & 0.0106 & 74.8\% \\
+     & $\Delta \omega$  & 0.0783 & 0.0418 & 46.7\% & 0.0645 & 0.0088 & 86.4\% \\
     \midrule
     \multirow{2}{*}{驱动力不足}
-     & 零阶GP-MPC & 82.4\%          & 99.0\%          & 53.8\%          & 92.7\%          \\
-     & 一阶GP-MPC & \textbf{99.8\%} & \textbf{99.9\%} & \textbf{57.4\%} & \textbf{93.9\%} \\
+     & $\Delta v$       & 0.1976 & 0.0414 & \textbf{79.0\%} & 0.1938 & 0.0130 & \textbf{93.3\%} \\
+     & $\Delta \omega$  & 0.7642 & 0.0433 & \textbf{94.3\%} & 0.7631 & 0.0165 & \textbf{97.8\%} \\
     \bottomrule
 \end{tabular}
+\par\vspace{2pt}
+{\footnotesize 注：表中“名义”“GP”两列为对应预测器的平均绝对误差（同一工况、同一段运行）；零阶与一阶近似共享同一 GP 后验，二者预测精度相同，差异体现在均值向预测模型的传播方式上。}
 \end{table}
 
 综合两组实验，可以得出以下结论。
