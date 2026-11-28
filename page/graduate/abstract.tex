@@ -26,10 +26,10 @@
 \chapternonum{Abstract}
 
 With the rapid development of intelligent transportation systems and autonomous driving technologies, trajectory tracking control for mobile
- robots in complex real-world environments has become increasingly critical. In practice, non-ideal factors such as control input delays, 
- actuator performance degradation, and external disturbances often lead to significant mismatches between the true system dynamics and the 
+ robots in complex real-world environments has become increasingly critical. In practice, non-ideal factors such as communication delays, 
+ actuator anomalies, and external disturbances often lead to significant mismatches between the true system dynamics and the 
  nominal model, thereby degrading the performance and robustness of traditional Model Predictive Control (MPC) methods. To address these 
- challenges, this paper considers a differential-drive mobile robot and proposes an adaptive trajectory tracking control framework that 
+ challenges, this thesis considers a differential-drive mobile robot and proposes an adaptive trajectory tracking control framework that 
  integrates online sparse Gaussian Process Regression (GPR) with MPC. The main contributions are summarized as follows:
 
 \begin{enumerate}
@@ -39,8 +39,8 @@ With the rapid development of intelligent transportation systems and autonomous 
     accuracy while maintaining manageable computational complexity;
 
     \item A trajectory tracking control framework that tightly integrates online sparse GPR with MPC (GP-MPC) is developed. By learning the 
-    residual dynamics of the nominal model online, the proposed method achieves adaptive compensation for control delays, actuator faults, 
-    and environmental disturbances. Furthermore, an uncertainty-aware MPC formulation is introduced, where both the predictive mean and 
+    residual dynamics of the nominal model online, the proposed method achieves adaptive compensation for communication delays, actuator 
+    anomalies, and environmental disturbances. Furthermore, an uncertainty-aware MPC formulation is introduced, where both the predictive mean and 
     variance from the Gaussian process are incorporated into state prediction and cost function design, guiding the controller toward regions
      with lower uncertainty and thereby improving tracking accuracy and overall robustness;
 
@@ -49,10 +49,11 @@ With the rapid development of intelligent transportation systems and autonomous 
     demonstrating its practical applicability.
 \end{enumerate}
 
-Simulations and real-world experiments are conducted under two representative model mismatch scenarios, namely control delay and unilateral 
-actuation degradation. The results show that, in terms of regression performance, the proposed online sparse GPR method outperforms multiple 
-baseline methods as well as the standard Gaussian process in both prediction accuracy and computational efficiency. In terms of control 
-performance, compared with the conventional MPC controller, the proposed GP-MPC framework achieves significant improvements in trajectory 
-tracking accuracy and online compensation capability for model mismatch, thereby validating its effectiveness and deployability.
+Simulations and real-world experiments are conducted under two representative model mismatch scenarios, namely communication delay and
+unilateral actuation degradation. The results show that, in terms of regression performance, the proposed online sparse GPR method
+achieves the best prediction accuracy among the compared online methods in the cross-domain update scenario and the lowest per-step
+update time in all scenarios, giving the best overall performance. In terms of control performance, compared with the conventional MPC
+controller, the proposed GP-MPC framework achieves significant improvements in trajectory tracking accuracy and online compensation
+capability for model mismatch, thereby validating its effectiveness and deployability.
 
 \textbf{Keywords:} Model Predictive Control; Gaussian Process Regression; Online Learning; Mobile Robots; Adaptive Control
