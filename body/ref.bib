@@ -7,18 +7,17 @@
 }
 
 @article{model_and_control_survey,
-    title  = {Modelling and Control Strate
-gies in Path Tracking Control for Autonomous Ground Vehicles: A Review of State
-of the Art and Challenges},
+    title  = {Modelling and Control Strategies in Path Tracking Control for Autonomous Ground Vehicles: A Review of State of the Art and Challenges},
     author = {N. H. Amer and H. Zamzuri and K. Hudha and Z. A. Kadir},
+    journal = {Journal of Intelligent \& Robotic Systems},
     year   = {2017},
     doi    = {10.1007/s10846-016-0442-0},
 }
 
 @article{review_mpc,
-    title  = {Review on model predictive control:
-an engineering perspective},
+    title  = {Review on model predictive control: an engineering perspective},
     author = {M. Schwenzer and M. Ay and T. Bergs and D. Abel},
+    journal = {The International Journal of Advanced Manufacturing Technology},
     year   = {2021},
     doi    = {10.1007/s00170-021-07682-3},
 }
@@ -34,7 +33,8 @@ an engineering perspective},
     title  = {Gaussian processes for machine learning},
     author = {C. E. Rasmussen and C. K. I. Williams},
     year   = {2008},
-    publisher    = {Cambridge, Mass. Mit Press},
+    publisher    = {MIT Press},
+    address      = {Cambridge, MA},
 }
 
 @online{gpr_intro,
@@ -44,9 +44,9 @@ an engineering perspective},
 }
 
 @article{survey_lb_mpc,
-    title  = {Learning-Based Mod
-el Predictive Control: Toward Safe Learning in Control},
+    title  = {Learning-Based Model Predictive Control: Toward Safe Learning in Control},
     author = {L. Hewing and K. P. Wabersich and M. Menner and M. N. Zeilinger},
+    journal = {Annual Review of Control, Robotics, and Autonomous Systems},
     year   = {2020},
     doi    = {10.1146/annurev-control-090419-075625},
 }
@@ -116,15 +116,6 @@ el Predictive Control: Toward Safe Learning in Control},
   author = {Calliess, Jan-Peter and Roberts, Stephen J. and Osborne, Michael A.},
   year   = {2014},
   note   = {Technical Report}
-}
-
-@misc{wikipedia_set_estimation,
-  title  = {Set estimation},
-  author = {Wikipedia Contributors},
-  howpublished = {Wikipedia},
-  year = {2024},
-  note = {Accessed Nov. 08, 2024},
-  url = {https://en.wikipedia.org/wiki/Set_estimation}
 }
 
 @inproceedings{soloperto2018lb_rmpc_state_dep_uncertainty,
@@ -305,12 +296,11 @@ el Predictive Control: Toward Safe Learning in Control},
   doi    = {10.1177/0954407020954591}
 }
 
-@misc{wikipedia_ppo,
-  title  = {Proximal Policy Optimization},
-  author = {Wikipedia Contributors},
-  year   = {2023},
-  note   = {Accessed Dec. 15, 2023},
-  url = {https://en.wikipedia.org/wiki/Proximal_Policy_Optimization}
+@misc{schulman2017ppo,
+  author = {J. Schulman and F. Wolski and P. Dhariwal and A. Radford and O. Klimov},
+  title  = {Proximal Policy Optimization Algorithms},
+  year   = {2017},
+  note   = {arXiv:1707.06347}
 }
 
 @inproceedings{chen2019adaptive_rl_path_tracking,
@@ -661,10 +651,8 @@ el Predictive Control: Toward Safe Learning in Control},
 
 @article{Meier_2016_drift,
   author    = {F. Meier and S. Schaal},
-  title     = {Drifting Gaussian processes with
-varying neighborhood sizes for online model learning},
-  journal   = {IEEE International Conference on Robotics
-and Automation (ICRA)},
+  title     = {Drifting Gaussian processes with varying neighborhood sizes for online model learning},
+  journal   = {IEEE International Conference on Robotics and Automation (ICRA)},
   pages     = {264--269},
   year      = {2016},
 }
@@ -678,17 +666,19 @@ and Automation (ICRA)},
 @article{Bui_2017_ssgp,
   author    = {T. D. Bui and C. Nguyen and R. E. Turner},
   title     = {Streaming Sparse Gaussian Process Approximations},
-  journal   = {Advances in
-Neural Information Processing Systems},
+  journal   = {Advances in Neural Information Processing Systems},
   volume = {30},
   year      = {2017},
 }
 
 @article{gomez_asgp,
-  author    = {Gómez-Verdejo and Vanessa and Parrado-Hernández},
+  author    = {Vanessa Gómez-Verdejo and Emilio Parrado-Hernández and Manel Martínez-Ramón},
   title     = {Adaptive Sparse Gaussian Process},
-  year      = {2023},
-  doi       = {10.48550/arXiv.2302.10325}
+  journal   = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume    = {35},
+  number    = {11},
+  pages     = {16383--16395},
+  year      = {2024}
 }
 
 @article{Hachino_2007,
@@ -700,28 +690,22 @@ Neural Information Processing Systems},
 
 @article{Hachino_2011,
   author    = {T. Hachino and V. Kadirkamanathan},
-  title     = {Multiple Gaussian
-process models for direct time series forecasting},
-  journal   = {IEEJ
-Transactions on Electrical and Electronic Engineering},
+  title     = {Multiple Gaussian process models for direct time series forecasting},
+  journal   = {IEEJ Transactions on Electrical and Electronic Engineering},
   volume = {6},
   year      = {2011},
 }
 
 @article{Pfefferkorn_2022,
   author    = {M. Pfefferkorn and M. Maiworm and R. Findeisen},
-  title     = {Exact
-Multiple-Step Predictions in Gaussian Process-based
-Model Predictive Control: Observations, Possibilities,
-and Challenges},
+  title     = {Exact Multiple-Step Predictions in Gaussian Process-based Model Predictive Control: Observations, Possibilities, and Challenges},
   journal   = {American Control Conference},
   year      = {2022},
 }
 
 @article{Girard_2002,
-  author    = {A. Girard and C. Rasmussen and J. Qui{~n}onero-Candela and R. Murray-Smith},
-  title     = {Gaussian Process Priors with Uncertain Inputs Application to Multiple-Step Ahead
-Time Series Forecasting},
+  author    = {A. Girard and C. Rasmussen and J. Qui{\~n}onero-Candela and R. Murray-Smith},
+  title     = {Gaussian Process Priors with Uncertain Inputs Application to Multiple-Step Ahead Time Series Forecasting},
   journal   = {Advances in Neural Information Processing Systems},
   volume = {15},
   year      = {2002},
@@ -741,16 +725,6 @@ Time Series Forecasting},
   year      = {2014},
 }
 
-@article{Ostafew_2016,
-  author    = {C. J. Ostafew and A. P. Schoellig and T. D. Barfoot},
-  title     = {Multiple-step prediction using a two stage Gaussian Process model},
-  journal   = {Robust
-Constrained Learning-based NMPC enabling reliable
-mobile robot path tracking},
-  volume = {35},
-  year      = {2016},
-}
-
 @article{Hensman_2015,
   author    = {Hensman and James and Alexander Matthews and Zoubin Ghahramani},
   title     = {Scalable variational Gaussian process classification},
@@ -767,8 +741,7 @@ mobile robot path tracking},
 
 @article{Diehl_2002,
   author    = {M. Diehl and H.G. Bock and J.P. Schloder and R. Findeisen},
-  title     = {Real-time optimization and Nonlinear Model Predictive Control of Processes governed by 
-  differential-algebraic equations},
+  title     = {Real-time optimization and Nonlinear Model Predictive Control of Processes governed by differential-algebraic equations},
   journal   = {Journal of Process Control},
   year      = {2002},
 }
@@ -780,20 +753,13 @@ mobile robot path tracking},
   year      = {2020},
 }
 
-@online{Wikipedia_Cholesky,
-  author  = {{Wikipedia contributors}},
-  title   = {Cholesky decomposition},
-  year    = {2026},
-  url     = {https://en.wikipedia.org/wiki/Cholesky_decomposition},
-  urldate = {2026-03-19}
-}
-
-@online{Wikipedia_Woodbury,
-  author  = {{Wikipedia contributors}},
-  title   = {Woodbury matrix identity},
-  year    = {2026},
-  url     = {https://https://en.wikipedia.org/wiki/Woodbury_matrix_identity},
-  urldate = {2026-03-19}
+@book{golub2013matrix,
+  author    = {G. H. Golub and C. F. Van Loan},
+  title     = {Matrix Computations},
+  edition   = {4},
+  publisher = {Johns Hopkins University Press},
+  address   = {Baltimore, MD},
+  year      = {2013}
 }
 
 @article{Mesbah_2016,

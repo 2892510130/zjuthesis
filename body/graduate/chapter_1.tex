@@ -76,7 +76,7 @@ liu2014safe_set_control, rosolia2019autonomous_racing_lmpc}等模块中引入学
 \cite{rokonuzzaman2020lb_mpc_path_tracking, abbeel2004apprenticeship_learning, menner2019inverse_learning_motion}。
 基于采样安全集的迭代学习方法能够保证轨迹跟踪总成本不随迭代增加，并在自动赛
 车等高动态任务中取得了成功应用\cite{rosolia2019autonomous_racing_lmpc}。此外，分层强化学习\cite{zuo2012hier_rl_wmr_tracking}
-和近端策略优化\cite{chen2020drl_path_tracking, wikipedia_ppo, chen2019adaptive_rl_path_tracking}也被用于移动机器人路径跟踪
+和近端策略优化\cite{chen2020drl_path_tracking, schulman2017ppo, chen2019adaptive_rl_path_tracking}也被用于移动机器人路径跟踪
 ，在跟踪误差和控制平滑度之间取得平衡。
 
 \begin{figure}[htbp]
@@ -108,7 +108,7 @@ LB-MPC方法的主要优势在于：能够在复杂非线性系统中获得比�
 但训练成本随步长线性增加\cite{Hachino_2007, Hachino_2011, Pfefferkorn_2022}
 ；间接法则采用递归的一步预测模型进行迭代传播，训练简单但预测分布随迭代变为非高斯\cite{Farmer1989, Hewing2020}。
 为近似多步预测的均值与
-方差，常用方法包括一阶线性化\cite{Girard_2002}、矩匹配\cite{Opper_1999}、Sigma点传播\cite{Hardy_2014, Ostafew_2016}
+方差，常用方法包括一阶线性化\cite{Girard_2002}、矩匹配\cite{Opper_1999}、Sigma点传播\cite{Hardy_2014, ostafew2016robust_lbm_nmpc}
 以及蒙特卡洛积分等。
 也有研究通过引入Lipschitz上界构建多步预测的置信超椭球，用于安全关键系统中的约束紧缩\cite{Koller2018}。
 
@@ -194,7 +194,7 @@ Bijl等人\cite{bijl_2015_online}提出了基于在线FITC和PITC近似的序贯
 使得模型在新数据到达时能够以较低的计算代价完成更新，无需求解完整的变分优化问题。
 该方法在计算效率上具有明显优势，尤其适合高频数据场景，但其近似质量相对于变分方法缺乏理论上界保证。
 
-Gómez-Bombarelli等人提出的Adaptive Sparse Gaussian Process（ASGP）\cite{gomez_asgp}
+Gómez-Verdejo等人提出的Adaptive Sparse Gaussian Process（ASGP）\cite{gomez_asgp}
 通过在线评估每个诱导点对模型预测质量的边际贡献，动态决定是否增加新的诱导点或删除冗余点，从而在
 模型精度和计算效率之间实现自动权衡。同时通过加入遗忘参数，削减旧数据对系统的影响，以实时适应新数据分布。
 与固定字典方法相比，ASGP能够根据数据分布的变化自适应调整模型结构，在非平稳和分布偏移

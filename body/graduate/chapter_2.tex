@@ -496,7 +496,7 @@ K_y = K_{ff} + \sigma_n^2 I
 \subsection{数值优化方法}
 
 可以看到在高斯过程回归的公式中我们需要对矩阵$K_y$求逆，直接求逆是比较耗时的，由于$K_y$矩阵的对称性，我们
-可以使用Cholesky\cite{Wikipedia_Cholesky}分解法。
+可以使用Cholesky\cite{golub2013matrix}分解法。
 由
 \begin{equation}
     K_y = L L^\top 
@@ -506,7 +506,7 @@ K_y = K_{ff} + \sigma_n^2 I
     K_y^{-1} b = L^{-\top} L^{-1} b
 \end{equation}
 
-除此以外在高斯过程回归中常用Woodbury\cite{Wikipedia_Woodbury}技巧，$S \in \mathbb R^{N \times N}, \Phi \in \mathbb R^{D \times N}$
+除此以外在高斯过程回归中常用Woodbury\cite{golub2013matrix}技巧，$S \in \mathbb R^{N \times N}, \Phi \in \mathbb R^{D \times N}$
 \begin{equation}
     (\sigma^2 I + \Phi S \Phi^\top)^{-1} = \sigma^{-2} I - \sigma^{-2} \Phi (S^{-1} + \sigma^{-2} \Phi^\top \Phi)^{-1}
     \Phi^\top \sigma^{-2}
