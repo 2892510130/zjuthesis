@@ -115,7 +115,7 @@ DTC的近似之处在于其训练条件分布，给定$u$下，训练数据$f$�
 那么两个条件分布为：
 \begin{equation}
     q_{\mathrm{FITC}}({f|u})
-    = \prod_{i=1}^{n} p(f_i | u)
+    = \prod_{i=1}^{N} p(f_i | u)
     =\mathcal{N}(K_{{fu}}K_{{uu}}^{-1}{u}, \mathrm{diag} [K_{ff} - Q_{ff}]),
     \quad q_{\mathrm{FITC}}({f_{*}}|{\bf u})=p({f_{*}}|{\bf u})
 \end{equation}
@@ -256,7 +256,7 @@ KL散度。
 只保留关于$m_u$和$S_u$的项，ELBO的剩余的表达式是
 \begin{equation}
     \begin{aligned}
-        \tilde{\mathcal L(q)} &= \frac{1}{2} \left [
+        \tilde{\mathcal L}(q) &= \frac{1}{2} \left [
             \log |S_u| - \text{Tr}(K_{uu}^{-1}S_u) - m_u^T K_{uu}^{-1} m_u
         \right ] \\
         & -\frac{1}{2 \sigma^2} \left [
@@ -269,10 +269,10 @@ KL散度。
 分别对$m_u$和$S_u$求导数：
 \begin{equation}
     \begin{aligned}
-        \frac{\partial \tilde{\mathcal L(q)}}{\partial m_u} &= 
+        \frac{\partial \tilde{\mathcal L}(q)}{\partial m_u} &= 
         -K_{uu}^{-1} m_u + \sigma^{-2} K_{uu}^{-1} K_{uf} y - \sigma^{-2} 
         K_{uu}^{-1} K_{uf} K_{fu} K_{uu}^{-1} m_u \\
-        \frac{\partial \tilde{\mathcal L(q)}}{\partial S_u} &= 
+        \frac{\partial \tilde{\mathcal L}(q)}{\partial S_u} &= 
         \frac{1}{2} S_u^{-1} - \frac{1}{2} K_{uu}^{-1} - \frac{1}{2 \sigma^2} 
         K_{uu}^{-1} K_{uf} K_{fu} K_{uu}^{-1} \\
     \end{aligned}
@@ -342,11 +342,11 @@ $(x_k, y_k)$，$p(y_k | u) = \mathcal N(K_{f_k u} K_{uu}^{-1}u, \sigma^2)$，$u$
 取负对数
 \begin{equation}
     \begin{aligned}
-        - \log q(y_k|u)q(u)
+        - \log \left[ q(y_k|u)q(u) \right]
         &= \frac{1}{2} (u - m_{k-1})^T S_{k-1}^{-1} (u - m_{k-1}) + \frac{1}{2\sigma^2} (y_k - K_{f_ku} K_{uu}^{-1} u)^2 + \text{常量} \\
         &\rightarrow \text{只保留依赖于} u \text{的项} \\
         &= \frac{1}{2} u^T (S_{k-1}^{-1} + \sigma^{-2} K_{u u}^{-1} K_{uf_k} K_{f_ku} K_{uu}^{-1}) u \\
-        &- (S_{k-1}^{-1} m_{k-1} + \sigma^{-2} K_{uu}^{-1} K_{uf_k} y_k) u \\
+        &- \left( S_{k-1}^{-1} m_{k-1} + \sigma^{-2} K_{uu}^{-1} K_{uf_k} y_k \right)^\top u \\
         &= \frac{1}{2} u^T A u - b^T u + \text{常量} \\
         &= \frac{1}{2} (u - A^{-1} b)^T A (u - A^{-1} b) + \text{常量}
     \end{aligned}
@@ -390,7 +390,7 @@ $y_k = \Phi_k u + \epsilon, \quad \epsilon \sim \mathcal N(0, \sigma^2)$
         \Function{OnlineUpdate}{$m_{k-1}$, $S_{k-1}$, $K_{uu}$, $x_k$, $y_k$, $\sigma^2$}
         
             \State \textbf{步骤1}: 计算核向量
-            \State $K_{f_k u} \gets [k(x_k, u_1), k(x_k, u_2), \ldots, k(x_k, u_M)]$ \Comment{$M$为诱导点个数}
+            \State $K_{f_k u} \gets [k(x_k, z_1), k(x_k, z_2), \ldots, k(x_k, z_M)]$ \Comment{$M$为诱导点个数}
             
             \State \textbf{步骤2}: 计算线性化观测矩阵
             \State $\Phi_k \gets K_{f_k u} K_{uu}^{-1}$ \Comment{将观测映射到诱导点空间}
@@ -470,11 +470,11 @@ $S_u$的更新方法为
     (L_{u_o u_o}^{-\top} L_{u_o u_o}^{-1} K_{u_o u_n})^\top S_{u_o} (L_{u_o u_o}^{-\top} L_{u_o u_o}^{-1} K_{u_o u_n})
 \end{equation}
 
-该更新形式来源于联合高斯分布的矩阵展开和预测公\autoref{equ:mu_su_predictive}得到。
+该更新形式来源于联合高斯分布的矩阵展开和预测公式\autoref{equ:mu_su_predictive}得到。
 
 但我们还需要知道何时加入一个新的诱导点，一个直觉上的做法是避免空间冗余，如果新诱导点跟旧诱导点在空间上相距较远则加入。
 但这种在欧氏空间下的距离度量并不是稀疏高斯所关心的，稀疏高斯过程利用诱导点构建了一个低维子空间$\mathcal H_U = \text{span}
-\{ k(\cdot, u_i) \}$，关键是新点是否能够提供新的基方向，是在函数空间（再生核希尔伯特空间，RKHS）里的新方向。
+\{ k(\cdot, z_i) \}$，关键是新点是否能够提供新的基方向，是在函数空间（再生核希尔伯特空间，RKHS）里的新方向。
 
 为此我们需要计算这种相关性，计算当前诱导点子空间解释了新诱导点多少比例的方差，即
 \begin{equation}

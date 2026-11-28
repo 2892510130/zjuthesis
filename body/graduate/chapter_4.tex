@@ -39,7 +39,7 @@ GP 学习模块接收新到达的数据对后，依据第三章所提出的增�
 \begin{equation}
     G(z_k) = \mathcal{N}\!\left(m(z_k),\; \Sigma(z_k)\right)
 \end{equation}
-其中 $m(z_k)$ 为后验均值，$\Sigma(z_k)$ 为后验协方差，分别对应对 $v_k$、$w_k$
+其中 $m(z_k)$ 为后验均值，$\Sigma(z_k)$ 为后验协方差，分别对应 $v_k$、$w_k$
 动力学残差的点估计与不确定性量化，二者作为标准化接口传递至 MPC 优化模块。
 
 \textbf{MPC 滚动优化。}
@@ -89,7 +89,7 @@ $f_{\mathrm{learning}} = f_{\mathrm{true}} - f_{\mathrm{nominal}}$ 本质上是�
     A_k = 
     \begin{bmatrix}
         1 & v_k^r \mathrm{d}t & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-        v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t & 0 & 0 & 0 & 0 & 0 \\
+        -v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t & 0 & 0 & 0 & 0 & 0 \\
         0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
         0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
         0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
@@ -107,16 +107,21 @@ $f_{\mathrm{learning}} = f_{\mathrm{true}} - f_{\mathrm{nominal}}$ 本质上是�
         0 & 0 \\
         \mathrm{d}t & 0 \\
         0 & \mathrm{d}t \\
-        1 & 0 \\
-        0 & 1 \\
-        \vdots & \vdots \\
         0 & 0 \\
-        0 & 0 
+        0 & 0 \\
+        \vdots & \vdots \\
+        1 & 0 \\
+        0 & 1 
     \end{bmatrix} \in \mathbb{R}^{4T \times 2}, \qquad
     C_k = \begin{bmatrix}
         0 \\ 0 \\ 0 \\ 0 \\ \vdots \\ 0
     \end{bmatrix} \in \mathbb{R}^{4T \times 1}
 \end{equation}
+
+上两式中的省略号表示 $T$ 步历史窗口对应的移位分块：$A_k$ 的第 5、6 行分别将 $v_k$、$w_k$ 移入
+$v_{k-1}$、$w_{k-1}$，其后的行依次后移；$a$、$\delta$ 的历史分量在 $A_k$ 中除移位项外均为零，
+它们由当前控制输入直接给定，因此 $B_k$ 的非零元仅出现在 $v$、$w$ 行（系数 $\mathrm{d}t$）
+与 $a_{k-1}$、$\delta_{k-1}$ 行（系数 $1$）。
 
 尽管 $G(x_k, u_k)$ 在形式上作用于增广状态的全部维度，但并非每个维度都需要单独训练一个 GP 模型。
 考虑到 $d_k$、$\theta_{e,k}$ 由运动学关系决定，其模型残差通常较小；
@@ -160,7 +165,7 @@ $f_{\mathrm{learning}} = f_{\mathrm{true}} - f_{\mathrm{nominal}}$ 本质上是�
     \end{aligned}
 \end{equation}
 
-\textbf{1. 均值传播公式。}对均值函数在 $\mu_{x^*}$ 处作一阶泰勒展开：
+\textbf{1. 均值传播公式。}以单个输出通道为例，对均值函数在 $\mu_{x^*}$ 处作一阶泰勒展开：
 \begin{equation}
     \mu(x^*) = \mu(\mu_{x^*}) + \left.\frac{\partial\mu(x^*)}{\partial x^*}\right|_{x^*=\mu_{x^*}}^{\!\top}
     (x^* - \mu_{x^*}) + O\!\left(\|x^* - \mu_{x^*}\|^2\right)
@@ -223,15 +228,21 @@ $k^i(x^*) = \sigma_f^2 \exp\!\left[-\frac{1}{2}\sum_{d=1}^{D} l_d^{-1}(x_d^i - x
 则系统的均值与协方差传播方程为：
 \begin{equation} \label{equ:transfer_model}
     \begin{aligned}
-        x_{k+1} &= A_k \bar{x}_k + B_k u_k + C_k + \mu(\bar{z}_k) \\
-        \Sigma_{k+1}^x &= A_k \Sigma_{k}^x A_k^\top + \left.\frac{\partial \mu(z_k)}{\partial x}\right|_{z_k = \bar{z}_k}^\top
-         \Sigma_{k}^x \left.\frac{\partial \mu(z_k)}{\partial x}\right|_{z_k = \bar{z}_k} + \Sigma(\bar{z}_k)
+        x_{k+1} &= A_k \bar{x}_k + B_k u_k + C_k + G(\bar{x}_k,\, u_k) \\
+        \Sigma_{k+1}^x &= \left(A_k + J_k^G\right) \Sigma_{k}^x \left(A_k + J_k^G\right)^\top + \Sigma(\bar{z}_k)
     \end{aligned}
 \end{equation}
-方差传递项被分解为两部分：
-第一项来自名义模型，后两项来自高斯过程模型的方差传播，
-将状态协方差 $\Sigma_k^x$ 沿名义动力学加 GP 均值的复合模型进行传播。
-我们有
+其中 $J_k^G \in \mathbb{R}^{4T \times 4T}$ 为残差补偿项 $G$ 在 $\bar{x}_k$ 处关于状态的一阶雅可比矩阵，
+\begin{equation}
+    J_k^G = E \left.\frac{\partial \mu(z)}{\partial x}\right|_{z = \bar{z}_k}, \quad
+    E = \left[e_v,\ e_w\right] \in \mathbb{R}^{4T \times 2},
+\end{equation}
+$e_v$、$e_w$ 为增广状态中 $v$、$w$ 分量对应的选择向量，满足 $E^\top G = [\mu_v,\ \mu_w]^\top$；
+$\partial \mu(z)/\partial x \in \mathbb{R}^{2 \times 4T}$ 为 $v$、$w$ 两个通道的 GP 预测均值关于状态的梯度，
+未出现在回归量 $z$ 中的状态分量所对应的列取零。由于 $u_k$ 为待优化的决策变量、不携带随机性，
+协方差传播只需对状态求雅可比。
+式中第一项将状态协方差 $\Sigma_k^x$ 沿“名义动力学 $+$ GP 均值补偿”的复合模型线性化传播，
+并保留了二者之间的交叉项；第二项 $\Sigma(\bar{z}_k)$ 为 GP 模型自身的输出方差，其稀疏结构为
 \begin{equation}
     \Sigma(\bar{z}_k) = \begin{bmatrix}
         0 & 0 & 0 & 0 & \ldots & 0 \\
@@ -254,9 +265,8 @@ $k^i(x^*) = \sigma_f^2 \exp\!\left[-\frac{1}{2}\sum_{d=1}^{D} l_d^{-1}(x_d^i - x
     + \|\bar{x}_{k+p} - x^{r}_{k+p}\|_S^2 \\
     \mathrm{s.t.} \quad
     & \bar{x}_{k+i+1} = A_{k+i} \bar{x}_{k+i} + B_{k+i} u_{k+i} + C_{k+i} 
-      + \mu(\bar{z}_{k+i}), \quad i = 0, \ldots, p-1 \\
-    & \Sigma_{k+1+i}^x = A_k \Sigma_{k+i}^x A_k^\top + \left.\frac{\partial \mu(z_{k+i})}{\partial x}\right|_{z_k = \bar{z}_{k+i}}^\top
-         \Sigma_{k+i}^x \left.\frac{\partial \mu(z_{k+i})}{\partial x}\right|_{z_{k+i} = \bar{z}_{k+i}} + \Sigma(\bar{z}_{k+i}) \\
+      + G(\bar{x}_{k+i},\, u_{k+i}), \quad i = 0, \ldots, p-1 \\
+    & \Sigma_{k+1+i}^x = A_{k+i} \Sigma_{k+i}^x A_{k+i}^\top + \Sigma(\bar{z}_{k+i}) \\
     & \bar{x}_{k+i} \in \mathcal{X},\quad u_{k+i} \in \mathcal{U} \\
     & \bar{x}_{k+p} \in \mathcal{X}_f,\quad \bar{x}_k = x_k,\quad \Sigma_k^x = 0
 \end{aligned}
@@ -291,6 +301,10 @@ $k^i(x^*) = \sigma_f^2 \exp\!\left[-\frac{1}{2}\sum_{d=1}^{D} l_d^{-1}(x_d^i - x
 
 本文将基于\autoref{equ:gp_mpc_cost}的方案记为\textbf{零阶 GP-MPC}，
 将状态转移方程和方差转移方程替换为\autoref{equ:first_order_gp}的方案记为\textbf{一阶 GP-MPC}。
+可以看出，零阶近似相当于令\autoref{equ:transfer_model}中的 $J_k^G = 0$，
+即把 GP 预测均值视为已知偏置，不将其梯度引入方差传播；
+一阶近似则取 $J_k^G = A_k^g$，并把 $B_k^g$、$C_k^g$ 引入均值项。
+两式均与\autoref{equ:transfer_model}同源，差别仅在于是否保留 GP 均值函数的局部梯度信息。
 
 \section{方差感知与利用}
 \label{sec:variance_aware}

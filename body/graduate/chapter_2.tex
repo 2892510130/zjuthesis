@@ -56,7 +56,7 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
 \end{itemize}
 
 同时定义曲线$C$在$P_s$处的曲率$c(s)$，即$c(s) = \partial \theta_s / \partial s$。
-继而我们可以得到以下公式：
+以$u_1 = v$、$u_2 = \omega$分别表示线速度与角速度，则可以得到以下误差运动学方程：
 \begin{equation}
     \begin{cases}
         \dot{s}=\frac{1}{1-dc(s)}[(u_1-l_2u_2)\cos\theta_{e}-l_1u_2\sin\theta_{e}],\\
@@ -86,13 +86,6 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     A = \left. \frac{\partial{\dot{x}}}{\partial{x}} \right|_{x = x^r}
     = 
     \begin{bmatrix}
-        \frac{\partial{\dot{d}}}{\partial{d}} & \frac{\partial{\dot{d}}}{\partial{\theta_e}} & 
-        \frac{\partial{\dot{d}}}{\partial{v}} & \frac{\partial{\dot{d}}}{\partial{w}} \\
-        \frac{\partial{\dot{\theta_e}}}{\partial{d}} & * & * & * \\
-        * & * & * & * \\
-        * & * & * & * 
-    \end{bmatrix} = 
-    \begin{bmatrix}
         0 & v^r \cos \theta_e^r & \sin \theta_e^r & 0 \\
         \frac{-v^r \cos \theta_e^r}{(d^r - 1/c^r)^2} & \frac{-v^r c^r \sin \theta_e^r}{d^r c^r-1} & \frac{c^r \cos \theta_e^r}{d^r c^r - 1} & 1 \\
         0 & 0 & 0 & 0 \\
@@ -103,12 +96,6 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
 \begin{equation}
     B = \left. \frac{\partial{\dot{x}}}{\partial{u}} \right|_{u = u^r}
     = 
-    \begin{bmatrix}
-        \frac{\partial{\dot{d}}}{\partial{a}} & \frac{\partial{\dot{d}}}{\partial{\delta}} \\
-        \frac{\partial{\dot{\theta_e}}}{\partial{a}} & * \\
-        * & * \\
-        * & *  
-    \end{bmatrix} = 
     \begin{bmatrix}
         0 & 0 \\
         0 & 0 \\
@@ -135,7 +122,7 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
         A^d &= 
         \begin{bmatrix}
             1 & v_k^r \mathrm{d}t & 0 & 0 \\
-            v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t \\
+            -v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t \\
             0 & 0 & 1 & 0 \\
             0 & 0 & 0 & 1 \\
         \end{bmatrix} \\
@@ -236,7 +223,7 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 \autoref{equ:mpc_cost}中的代价函数经过线性化并替代可以写为\autoref{equ:condense}，
 最终我们可以得到关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
 那么对于一个典型QP问题的结构，$J = \frac{1}{2} x^\top H x + f^\top x$，黑塞矩阵$H = B_{ex}^TQB_{ex}+R$，
-线性倾向$f^\top = (A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}R$。
+线性倾向$f^\top = (A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}^\top R$。
 \begin{equation} \label{equ:condense}
     \begin{aligned}
         J &= (x_{ex} - x_{ref})^\top Q (x_{ex} - x_{ref}) + (u_{ex} - u_{ref})^\top R (u_{ex} - u_{ref}) \\
