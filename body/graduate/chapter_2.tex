@@ -1,10 +1,14 @@
 \chapter{基础知识}
 
+本章介绍后续章节所需的模型与方法基础。首先建立差速驱动移动机器人在全局坐标系与Frenet坐标系下的运动学模型，
+并给出其线性化离散形式；随后介绍模型预测控制的基本框架，包括滚动优化、凝结（Condensing）变换、实时迭代与约束设计；
+最后介绍高斯过程回归的基本原理，包括先验建模、后验推断、核函数选择与超参数优化。上述内容构成第三章与第四章的理论基础。
+
 \section{差速驱动车辆模型}
 
 论文的研究对象是差速驱动的无人车，因此有必要介绍相应的运动学模型。
-我们并不需要研究复杂的无人车动力学模型，真实模型和运动学模型之间的残差动力学会被后文介绍的高斯过程回归模型替代。
-在轨迹跟踪任务当中，我们一般采用Frenet坐标系而非全局坐标系，以便更自然地描述车辆相对于参考路径的偏差。
+本文并不研究复杂的无人车动力学模型，真实模型与运动学模型之间的残差动力学会被后文介绍的高斯过程回归模型替代。
+在轨迹跟踪任务当中，一般采用Frenet坐标系而非全局坐标系，以便更自然地描述车辆相对于参考路径的偏差。
 
 \subsection{全局坐标系下的运动学模型}
 
@@ -32,7 +36,7 @@
 \subsection{Frenet坐标系下的误差模型}
 
 在轨迹跟踪任务中，全局坐标系下的状态描述不够直观，难以直接反映车辆与参考轨迹之间的偏差。
-为此，我们引入Frenet坐标系，将车辆状态表示为相对于参考路径的横向误差、纵向误差和航向误差。
+为此，本文引入Frenet坐标系，将车辆状态表示为相对于参考路径的横向误差、纵向误差和航向误差。
 
 \begin{figure}[htbp]
     \centering
@@ -41,7 +45,7 @@
     \label{fig:frenet}
 \end{figure}
 
-考虑平面中的一条曲线$C$，如\autoref{fig:frenet}所示。我们定义三个坐标系：
+考虑平面中的一条曲线$C$，如\autoref{fig:frenet}所示。定义三个坐标系：
 $F_0 = \{0; \mathbf{i}, \mathbf{j}\}$为固定坐标系；
 $F_m = \{P_m; \mathbf{i}_m, \mathbf{j}_m\}$为固连于移动机器人的坐标系，其原点$P_m$位于后轮轴中点处；
 $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐标系，使得单位向量$\mathbf{i}_s$与$C$相切。
@@ -65,8 +69,8 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     \end{cases}
 \end{equation}
 
-本文中我们将名义模型的状态量设置为$x = (d, \theta_e, v, w)^\top$， 分别是横向误差、航向角误差、线速度和角速度。控制量
-为$u = (a, \delta)^\top$，分别是加速度和角加速度。通常我们可以直接将$P$设置为$P_m$，此时$(l_1, l_2) = (0, 0)$：
+本文将名义模型的状态量设置为$x = (d, \theta_e, v, w)^\top$，分别是横向误差、航向角误差、线速度和角速度。控制量
+为$u = (a, \delta)^\top$，分别是加速度和角加速度。通常可以直接将$P$设置为$P_m$，此时$(l_1, l_2) = (0, 0)$：
 \begin{equation}
     \dot{x} = 
     \begin{pmatrix}
@@ -81,7 +85,7 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     \end{pmatrix}
 \end{equation}
 
-接下来我们计算相应的雅可比矩阵$A, B$，在参考点$x^r = (d^r, \theta_e^r, v^r, w^r)^\top$和$u^r = (a^r, \delta^r)^\top$处进行：
+接下来计算相应的雅可比矩阵$A, B$，在参考点$x^r = (d^r, \theta_e^r, v^r, w^r)^\top$和$u^r = (a^r, \delta^r)^\top$处进行：
 \begin{equation}
     A = \left. \frac{\partial{\dot{x}}}{\partial{x}} \right|_{x = x^r}
     = 
@@ -104,7 +108,7 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     \end{bmatrix}
 \end{equation}
 
-利用这两个矩阵，我们可以离散化该系统（在参考点附近进行泰勒展开）：
+利用这两个矩阵，可将该系统离散化（在参考点附近进行泰勒展开）：
 \begin{equation}
     \begin{aligned}
         x_{k+1} &= x_k + \dot{x}(x, u) \mathrm{d}t \\
@@ -114,8 +118,8 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     \end{aligned}
 \end{equation}
 
-参考点的选取将在下一章描述，但无论如何选，$d_k^r = \theta_{e,k}^r = 0$是始终成立的，参考轨迹的横向误差与航向误差永远会是0。
-于是我们得到了最终的离散系统的矩阵：
+参考点的选取有两种方式：一是沿参考轨迹按控制周期 $\mathrm{d}t$ 采样，二是在上一控制周期求得的预测轨迹上采样。无论采用哪种方式，参考点均满足 $d_k^r = \theta_{e,k}^r = 0$，即参考轨迹上的横向误差与航向误差恒为零。
+于是得到最终的离散系统矩阵：
 \begin{equation}
     \label{equ:discrete_frenet}
     \begin{aligned}
@@ -160,7 +164,7 @@ Optimal Control Problem, FHOCP），得到最优控制序列后仅执行其第�
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=.75\linewidth]{back/mpc.png}
-    \caption{模型预测控制示意图\cite{mpc_101}。 红线为参考轨迹，黄点为当前观测状态，
+    \caption{模型预测控制示意图\cite{mpc_101}。红线为参考轨迹，黄点为当前观测状态，
     绿线为当前时域内的最优预测轨迹。}
     \label{fig:mpc}
 \end{figure}
@@ -175,7 +179,7 @@ Optimal Control Problem, FHOCP），得到最优控制序列后仅执行其第�
     \label{eq:sys_discrete}
 \end{equation}
 其中 $x_k \in \mathbb{R}^{n_x}$，$u_k \in \mathbb{R}^{n_u}$ 分别为系统在时刻 $k$ 的状态向量
-和控制输入向量。在每个采样时刻，MPC 求解如下二次规划（Quadratic Programming， QP）优化问题：
+和控制输入向量。在每个采样时刻，MPC 求解如下二次规划（Quadratic Programming, QP）优化问题：
 \begin{equation}
 \label{equ:mpc_cost}
 \begin{aligned}
@@ -201,10 +205,10 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 \subsection{QP问题的Condensing变换}
 
 在模型预测控制的领域中，凝结/紧缩（Condensing）是一种特定的数值优化技术，主要用于将带有
-时域约束的最优控制问题重新构造成一个更紧凑、规模更小的标准二次规划问题。在后文中我们需要对系统进行增广，
-这会导致状态量的维度$n_x$非常大，而$n_u = 2$则保持不变，这会导致优化问题的矩阵太大太稀疏。
+时域约束的最优控制问题重新构造成一个更紧凑、规模更小的标准二次规划问题。后文需要对系统进行增广，
+这会导致状态量的维度$n_x$非常大，而$n_u = 2$则保持不变，这会使优化问题的矩阵规模大且高度稀疏。
 在微控制器或实时系统中，往往不希望求解器进行复杂的稀疏分解（内存占用大且不确定）。Condensing生成一个固定大小的密集矩阵，
-内存访问模式更可预测，更容易满足时间要求。 除此以外，许多经典的 QP 求解器在处理密集矩阵时效率更高，或者它们本身就是为密集问题
+内存访问模式更可预测，更容易满足时间要求。除此以外，许多经典的 QP 求解器在处理密集矩阵时效率更高，或者它们本身就是为密集问题
 设计的。
 
 设$x_{ex} = [x_1, x_2, \dots, x_p]^\top$, $u_{ex} = [u_0, u_1, \dots, u_{p-1}]^\top$，并建立如下矩阵
@@ -221,7 +225,7 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 \end{equation}
 
 \autoref{equ:mpc_cost}中的代价函数经过线性化并替代可以写为\autoref{equ:condense}，
-最终我们可以得到关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
+最终可得到关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
 那么对于一个典型QP问题的结构，$J = \frac{1}{2} x^\top H x + f^\top x$，黑塞矩阵$H = B_{ex}^TQB_{ex}+R$，
 线性倾向$f^\top = (A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}^\top R$。
 \begin{equation} \label{equ:condense}
@@ -237,10 +241,10 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 
 \subsection{实时迭代}
 
-为了进一步缩减优化问题计算导致的延迟，使得我们能够在实时系统中运行MPC算法，我们介绍
+为了进一步缩减优化问题计算导致的延迟，使 MPC 算法能够在实时系统中运行，为此引入
 实时迭代（Real-Time Iteration，RTI）\cite{Diehl_2002}。
 
-实时迭代将每个采样周期的计算严格分为两个阶段 ：
+实时迭代将每个采样周期的计算严格分为两个阶段：
 
     准备阶段（Preparation Phase）：该阶段可视为前述condensing方法在实时优化中的具体应用。 
     在这个阶段，控制器利用上一个时刻已知的信息（上一时刻的控制序列$u_{guess}$和状态轨迹预测$x_{guess}$）作为参考轨迹的猜测值，
@@ -251,7 +255,7 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
     反馈阶段（Feedback Phase）：一旦最新的传感器数据（当前状态 $x_0$​）到达，控制器只需要做最后一步：将这个最新的状态代入已经准
     备好的QP问题中，快速求解，然后立即输出控制指令，这一步极大地缩短了从“感知”到“执行”的延迟。
 
-具体来说，我们的代价函数可以写为\cite{Gros_2020}
+具体而言，代价函数可以写为\cite{Gros_2020}
 \begin{equation} \label{equ:RTI}
     \begin{aligned}
         J &= (x_{ex} - x_{guess})^\top Q (x_{ex} - x_{guess}) + (u_{ex} - u_{guess})^\top R (u_{ex} - u_{guess}) \\
@@ -327,7 +331,7 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 \end{figure}
 
 高斯过程完全由其均值函数和协方差函数来表示\cite{gpml}。
-我们用$m(x)$和$k(x, x^{'})$表示一个过程 $f(x) \sim \mathcal{GP}(m(x), k(x, x^{'}))$ 的均值和协方
+用$m(x)$和$k(x, x^{'})$表示一个过程 $f(x) \sim \mathcal{GP}(m(x), k(x, x^{'}))$ 的均值和协方
 差：
 \begin{equation}
 \label{equ:gpr_intro1}
@@ -378,7 +382,7 @@ $y \sim \mathcal N(0, K + \sigma_n^2 I)$。
         b | a & \sim \mathcal N (\mu_b + C^\top A^{-1} (a - \mu_a), B - C^\top A^{-1} C)
     \end{aligned}
 \end{equation}
-我们可以得到高斯过程回归的预测公式
+由此可得高斯过程回归的预测公式
 \begin{equation}
 \label{equ:gpr_intro2}
 \begin{aligned}
@@ -495,8 +499,7 @@ K_y = K_{ff} + \sigma_n^2 I
 
 \subsection{数值优化方法}
 
-可以看到在高斯过程回归的公式中我们需要对矩阵$K_y$求逆，直接求逆是比较耗时的，由于$K_y$矩阵的对称性，我们
-可以使用Cholesky\cite{golub2013matrix}分解法。
+高斯过程回归的计算中需要对矩阵 $K_y$ 求逆，直接求逆的开销较大；由于 $K_y$ 矩阵对称，可使用 Cholesky\cite{golub2013matrix} 分解法。
 由
 \begin{equation}
     K_y = L L^\top 
@@ -524,3 +527,11 @@ $量化了预测的置信程度，这在安全关键的控制系统中尤为重�
 基于上述特性，GPR 已在自动驾驶领域得到广泛应用，涵盖车辆动力学建模、环境感知中的不确定性估计、轨迹预测以及基于学习的控制器设计
 等场景。例如，在基于模型的强化学习框架与非线性模型预测控制中，GPR可以作为在线自适应的系统模型，在车辆运行过
 程中持续融合新的观测数据以更新后验，从而在建模误差和外部扰动存在的条件下提升预测精度与控制鲁棒性。
+
+\section{本章小结}
+
+本章建立了差速驱动移动机器人在Frenet坐标系下的误差运动学模型，通过雅可比线性化与一阶离散化得到了可用于滚动优化的线性时变模型，
+并分析了该运动学模型在通信延迟、执行器异常等情形下的局限性，从而引出残差补偿的必要性；
+随后介绍了模型预测控制的基本框架，包括标准优化问题的构造、凝结（Condensing）变换与实时迭代求解策略，以及本文采用的约束设计；
+最后介绍了高斯过程回归的先验建模、后验推断、核函数选择、超参数优化与数值实现方法，并说明了其在不确定性量化方面的优势。
+上述内容构成了第三章在线稀疏高斯过程回归算法与第四章 GP-MPC 框架的理论基础。

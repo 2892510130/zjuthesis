@@ -38,11 +38,11 @@ $M \ll N$，对应的诱导变量为
     \begin{pmatrix} f(x^*) \\ u \end{pmatrix} \sim \mathcal{N}
     \left(0, \begin{bmatrix} K_{**} & K_{*u} \\ K_{u*} & K_{uu} \end{bmatrix}\right)
 \end{equation}
-基于高斯过程的一致性，我们可以通过积分（边缘化）$u$联合分布$p(f^*, f, u)$恢复$p(f^*, f)$：
+基于高斯过程的一致性，对诱导变量 $u$ 积分（即边缘化），可由联合分布 $p(f^*, f, u)$ 恢复 $p(f^*, f)$：
 \begin{equation}
     p(f^*, f) = \int p(f^*, f, u) \mathrm{d}u, \quad p(u) = \mathcal N(0, K_{uu})
 \end{equation}
-这是精确的表达式，接下来我们介绍几乎所有稀疏方法采取的近似假设：\textbf{给定$u$的条件下$f$和$f^*$是条件独立的}。
+这是精确表达式。接下来介绍几乎所有稀疏方法所采用的近似假设：\textbf{给定$u$的条件下$f$和$f^*$是条件独立的}。
 \begin{equation}
     p(f^*, f) \approxeq q(f^*, f) = \int q(f^* | u) q(f | u) p(u) \mathrm{d}u
 \end{equation}
@@ -62,7 +62,7 @@ $M \ll N$，对应的诱导变量为
 所能解释的函数值方差。$K_{ff} - Q_{ff}$ 为残差协方差，反映了诱导点无法捕捉的
 函数变化量。
 
-大部分的稀疏方法都可以看作是对这两个条件分布的不同近似方法，我们接下来便引入DTC和FITC。
+大部分稀疏方法都可视为对这两个条件分布的不同近似，下面引入 DTC 与 FITC。
 
 \subsection{DTC与FITC近似}
 
@@ -90,7 +90,7 @@ DTC的近似之处在于其训练条件分布，给定$u$下，训练数据$f$�
 \begin{equation}
     \Sigma = (\sigma^{-2} K_{uf} K_{fu} + K_{uu})^{-1}
 \end{equation}
-此处我们使用了逆矩阵公式，将需要取逆的矩阵的维度从$\mathbb R^{N \times N}$降为了$\mathbb R^{M \times M}$：
+此处使用逆矩阵公式，将需要取逆的矩阵的维度从$\mathbb R^{N \times N}$降为了$\mathbb R^{M \times M}$：
 \begin{equation}
     \begin{aligned}
         (Q_{ff} + \sigma^2 I)^{-1} 
@@ -120,7 +120,7 @@ DTC的近似之处在于其训练条件分布，给定$u$下，训练数据$f$�
     \quad q_{\mathrm{FITC}}({f_{*}}|{\bf u})=p({f_{*}}|{\bf u})
 \end{equation}
 
-FITC并非直接忽略方差，而是通过引入额外的独立性假设来近似训练条件分布。其先验形式为（这里我们暂时只考虑单个测试样本的情况）：
+FITC并非直接忽略方差，而是通过引入额外的独立性假设来近似训练条件分布。其先验形式为（此处只考虑单个测试样本的情形）：
 \begin{equation}
     q_{\text{FITC}}(f, f_*) = \mathcal N \left ( 0, \begin{bmatrix}
         Q_{ff} + \mathrm{diag} [K_{ff} - Q_{ff}] & Q_{f*} \\
@@ -128,7 +128,7 @@ FITC并非直接忽略方差，而是通过引入额外的独立性假设来近�
     \end{bmatrix} \right )
 \end{equation}
 
-最终我们可以得到其预测公式：
+最终可得其预测公式：
 \begin{equation}
     \begin{aligned}
     q_{\text{FITC}}(f_* | y) &= \mathcal N \left (
@@ -148,15 +148,14 @@ $\Lambda = \mathrm{diag} [K_{ff} - Q_{ff} + \sigma^2 I]$.
 FITC则通过条件独立假设保留了局部不确定性，从而在保持计算效率的同时提升了模型的泛化能力。
 
 \subsection{高斯过程的变分推断}
-上文基于直接的假设推导了DTC和FITC的预测公式，这种推导方式缺乏严格的理论保证，因此我们从变分推断的角度，推导出DTC的
-公式（FITC同理），并基于此我们可以设计在线更新算法。
+上文基于直接的假设推导了DTC和FITC的预测公式，这种推导方式缺乏严格的理论保证，因此本文从变分推断角度推导 DTC 的公式（FITC 同理），并据此设计在线更新算法。
 
 设变分分布$q(u) = \mathcal N(m_u, S_u)$，变分后验为
 \begin{equation}
     q(f, u) = p(f | u) q(u)
 \end{equation}
 
-在变分推断的框架下，我们需要最大化对数边缘似然$\log p(y)$，并由此引入证据下界和$q(u)$和$p(u)$之间的
+在变分推断框架下，需要最大化对数边缘似然$\log p(y)$，并由此引入证据下界和$q(u)$和$p(u)$之间的
 KL散度。
 \begin{equation}
     \begin{aligned}
@@ -181,7 +180,7 @@ KL散度。
     = E_{q(f, u)} \left [ \log p(y|f) \right ] - \text{KL} \left [q(u) || p(u) \right ]
 \end{equation}
 
-我们考虑第一项
+先考虑第一项
 \begin{equation}
     \begin{aligned}
         \mathbb E_{q(f, u)} \left [ \log p(y|f) \right ] &= \int q(f, u) \log p(y|f) df du \\
@@ -200,7 +199,7 @@ KL散度。
 \begin{equation}
     \log p(y|f) = -\frac{N}{2} \log 2\pi - N \log \sigma - \frac{1}{2\sigma^2} (y-f)^T(y-f)
 \end{equation}
-我们可以得到内部的积分
+可得内部积分
 \begin{equation}
     \begin{aligned}
         \int p(f|u) \log p(y|f) df &= -\frac{N}{2} \log 2\pi - N \log \sigma - \frac{1}{2\sigma^2} \mathbb E_{p(f|u)} \left [ (y-f)^T(y-f) \right ] \\
@@ -218,7 +217,7 @@ KL散度。
     \end{aligned}
 \end{equation}
 
-我们接着考虑第二项KL散度， $p(u) \sim \mathcal N(0, K_{uu})$， $q(u) \sim \mathcal N(m_u, S_u)$：
+接着考虑第二项 KL 散度，$p(u) \sim \mathcal N(0, K_{uu})$，$q(u) \sim \mathcal N(m_u, S_u)$：
 \begin{equation}
     \begin{aligned}
         -\text{KL} \left [q(u) || p(u) \right ] &=
@@ -289,7 +288,7 @@ KL散度。
     \Sigma = (K_{uf} K_{fu} / \sigma^2 + K_{uu})^{-1}
 \end{equation}
 
-根据总期望公式和总方差公式我们可以得到：
+根据全期望公式与全方差公式可得：
 \begin{equation}
     \begin{aligned}
     \mathbb E(f_* | y) &= \mathbb E_{q(u)} [\mathbb E(f_* | u)] = \mathbb E_{q(u)} [K_{*u} K_{uu}^{-1} u] = K_{*u} K_{uu}^{-1} m_u \\
@@ -298,7 +297,7 @@ KL散度。
     &= K_{**} - Q_{**} + K_{*u} K_{uu}^{-1} S_u K_{uu}^{-1} K_{u*}
 \end{aligned}
 \end{equation}
-我们便可以得到预测分布
+由此得到预测分布
 \begin{equation} \label{equ:mu_su_predictive}
     \begin{aligned}
         q(f_* | y) &= \int p(f_* | u) q(u) du \\
@@ -332,9 +331,9 @@ KL散度。
 
 \subsection{变分分布的非增量更新}
 
-Huber等人\cite{Huber_2014}在标准GP模型上实现了一个类卡尔曼更新法，我们将这个方法推广至稀疏变分结构。
+Huber等人\cite{Huber_2014}在标准 GP 模型上给出了类卡尔曼的更新方法，本文将其推广至稀疏变分结构。
 
-在$k-1$时刻，我们有变分分布$q(u) = \mathcal N (m_{k-1}, S_{k-1})$，在$k$时刻我们得到了一个新的数据点
+在 $k-1$ 时刻，变分分布为 $q(u) = \mathcal N (m_{k-1}, S_{k-1})$，在 $k$ 时刻获得新的数据点
 $(x_k, y_k)$，$p(y_k | u) = \mathcal N(K_{f_k u} K_{uu}^{-1}u, \sigma^2)$，$u$在$y_k$下的条件概率（后验）为
 \begin{equation}
     q(u|y_k) = \frac{q(y_k|u)q(u)}{p(y_k)} \propto q(y_k|u)q(u)
@@ -351,19 +350,19 @@ $(x_k, y_k)$，$p(y_k | u) = \mathcal N(K_{f_k u} K_{uu}^{-1}u, \sigma^2)$，$u$
         &= \frac{1}{2} (u - A^{-1} b)^T A (u - A^{-1} b) + \text{常量}
     \end{aligned}
 \end{equation}
-这个后验是一个指数二次型，这必然是一个高斯分布，于是我们得到后验分布$q(u|y_k) = \mathcal N(m_k, S_k)$：
+该后验为指数二次型，故必然服从高斯分布，即$q(u|y_k) = \mathcal N(m_k, S_k)$：
 \begin{equation}    
     \begin{aligned}
         S_k &= A^{-1} =  (S_{k-1}^{-1} + \sigma^{-2} K_{u u}^{-1} K_{u f_k} K_{f_k u} K_{u u}^{-1})^{-1} \\
         m_k &= A^{-1}b = S_k (S_{k-1}^{-1} m_{k-1} + \sigma^{-2} K_{u u}^{-1} K_{u f_k} y_k)
     \end{aligned}   
 \end{equation}
-我们可以使用逆矩阵定理处理这个逆：
+可利用逆矩阵定理处理该求逆：
 \begin{equation}
     S_k = S_{k-1} - S_{k-1} K_{u u}^{-1} K_{u f_k} (\sigma^2 + K_{f_k u} K_{u u}^{-1} S_{k-1} K_{u u}^{-1} K_{u f_k})^{-1} K_{f_k u} K_{u u}^{-1} S_{k-1}
 \end{equation}
 
-这是一个贝叶斯更新步骤，我们可以将整个更新方案写成一个类似卡尔曼滤波的形式，定义$\Phi_k = K_{f_k u} K_{uu}^{-1}$，那么
+这是一个贝叶斯更新步骤，可将整个更新方案写成类卡尔曼滤波的形式，定义$\Phi_k = K_{f_k u} K_{uu}^{-1}$，那么
 $y_k = \Phi_k u + \epsilon, \quad \epsilon \sim \mathcal N(0, \sigma^2)$
 \begin{equation}
     \begin{aligned}
@@ -426,8 +425,8 @@ $y_k = \Phi_k u + \epsilon, \quad \epsilon \sim \mathcal N(0, \sigma^2)$
 为了解决上述问题，有必要对变分分布进行增量扩展，在保留已有统计信息的基础上，引入新的诱导点以覆盖新的输入区域，从而提升模型在未
 见区域的泛化能力与预测精度。
 
-观察\autoref{equ:mu_su_predictive}我们发现，增加诱导变量会导致标准稀疏高斯过程预测分布的$K_{u u}$， $K_{u f}$这两项变化，
-需要更新，从变分推断的角度则需要更新$K_{u u}$，$m_u$，$S_u$，同样的我们基于DTC的变分形式进行推导。
+观察\autoref{equ:mu_su_predictive}可以发现，增加诱导变量会使标准稀疏高斯过程预测分布的 $K_{u u}$、$K_{u f}$ 两项发生变化，
+需要更新，从变分推断的角度则需要更新$K_{u u}$，$m_u$，$S_u$，同样地，本文基于 DTC 的变分形式进行推导。
 
 设新诱导点为$u_{n}$，原有诱导点为$u_{o}$，$K_{u f}$的更新比较简单：
 \begin{equation}
@@ -472,20 +471,20 @@ $S_u$的更新方法为
 
 该更新形式来源于联合高斯分布的矩阵展开和预测公式\autoref{equ:mu_su_predictive}得到。
 
-但我们还需要知道何时加入一个新的诱导点，一个直觉上的做法是避免空间冗余，如果新诱导点跟旧诱导点在空间上相距较远则加入。
+还需确定何时加入新的诱导点，一个直觉上的做法是避免空间冗余，如果新诱导点跟旧诱导点在空间上相距较远则加入。
 但这种在欧氏空间下的距离度量并不是稀疏高斯所关心的，稀疏高斯过程利用诱导点构建了一个低维子空间$\mathcal H_U = \text{span}
 \{ k(\cdot, z_i) \}$，关键是新点是否能够提供新的基方向，是在函数空间（再生核希尔伯特空间，RKHS）里的新方向。
 
-为此我们需要计算这种相关性，计算当前诱导点子空间解释了新诱导点多少比例的方差，即
+为此需要计算这种相关性，计算当前诱导点子空间解释了新诱导点多少比例的方差，即
 \begin{equation}
     r(u_n) = \frac{K_{u_n u_n} - K_{u_n u_o} K_{u_o u_o}^{-1} K_{u_o u_n}}{K_{u_n u_n}}
 \end{equation}
 当该值大于给定的阈值$\epsilon$时，就加入新诱导点。
 
-我们将上述增量更新方法记为\autoref{alg:add_new_inducing}，其计算复杂度仍为$\mathcal O(M^2)$ （变分法不需要扩充$k_{u f}$，Cholesky的秩1更新
+上述增量更新方法记为\autoref{alg:add_new_inducing}，其计算复杂度仍为$\mathcal O(M^2)$ （变分法不需要扩充$k_{u f}$，Cholesky的秩1更新
 复杂度为$\mathcal O(M^2)$）。
 
-结合两个算法我们可以得出如下结论：OSVGP的计算复杂度为$\mathcal O(M^2)$，无论是增量还是非增量方案。
+结合两个算法可得如下结论：OSVGP的计算复杂度为$\mathcal O(M^2)$，无论是增量还是非增量方案。
 
 \begin{algorithm}[htbp]
     \caption{诱导点增量更新}
@@ -534,11 +533,11 @@ $S_u$的更新方法为
 \subsection{数据集选择与评估指标}
 
 本章的数据有两个来源，一个是用于演示算法效果，对比标准高斯过程和其他在线算法的仿真数据，另一个是在实车测试平台上获取的多维数据。
-前者我们采用以下函数生成数据：
+前者采用以下函数生成数据：
 \begin{equation}
     y = x \sin x + w, \quad w \sim \mathcal N(0, 0.33^2)
 \end{equation}
-而后者则同第四章 \autoref{equ:augmented_zk} 所示
+后者则如第四章\autoref{equ:augmented_zk}所示
 \begin{equation}
     z_k = [v_k,\ w_k,\ a_k,\ \delta_k,\ v_{k-1},\ w_{k-1},\ a_{k-1},\ \delta_{k-1},\ \ldots,\ 
     v_{k-T+1},\ w_{k-T+1},\ a_{k-T+1},\ \delta_{k-T+1}]^\top
@@ -577,8 +576,7 @@ X = [z_1, z_2, \ldots, z_N]^\top \in \mathbb R^{N \times D},
 综上，RMSE和MAE用于评估点预测精度，其中RMSE对大误差更敏感，而MAE具有更强的鲁棒性；NLL则进一步评估模型预测分布的质量，从而综合反映模型
 的预测性能与不确定性建模能力。
 
-除此以外我们还需要对比不同算法的计算时间，对比这一指标对实时系统上运行的算法非常关键。本章的实验是在个人PC上执行Python代码得到的结果，
-处理器为英特尔 i5-13400，内存32GB。
+此外还需比较不同算法的计算时间，该指标对实时系统上运行的算法尤为关键。本章实验在 Python 环境下完成，硬件平台为 Intel Core i5-13400 处理器与 32\,GB 内存。
 
 \subsection{稀疏化与变分推断效果}
 
@@ -591,7 +589,7 @@ X = [z_1, z_2, \ldots, z_N]^\top \in \mathbb R^{N \times D},
     -\frac{(x-x')^2}{2}
     \right)
 \end{equation}
-我们实现标准高斯过程回归，稀疏高斯过程（DTC 和 FITC），以及 FITC 的变分推断模型，
+本章实现了标准高斯过程回归、稀疏高斯过程（DTC 与 FITC）以及 FITC 的变分推断模型，
 在合成数据集上进行对比实验。训练集由函数 $y = x\sin x$ 加噪声生成，共 51 个样本点，
 噪声标准差为 $\sigma = 0.33$；诱导点从训练集中均匀抽取 11 个。
 
@@ -670,7 +668,7 @@ FITC 略优，这与 FITC 对角修正项能更好地保留训练点处的预测
 
 \subsection{在线学习算法效果对比}
 
-本小节对四种高斯过程在线学习方法进行系统性对比实验，包括：标准非在线高斯过程（Standard GP，作为基线）、本文提出的OSVGP算法、Bijl\cite{bijl_2015_online}提出的
+本小节对四种高斯过程方法进行系统性对比实验，包括：标准非在线高斯过程（Standard GP，作为基线）、本文提出的OSVGP算法、Bijl\cite{bijl_2015_online}提出的
 基于在线FITC/PITC近似的序贯更新算法，以及Gómez-Verdejo\cite{gomez_asgp}等人提出的自适应稀疏高斯过程（Adaptive Sparse Gaussian Process, ASGP）算法。
 选取上述两种对比方法的原因如下：Bijl方法基于FITC/PITC稀疏近似框架，通过序贯贝叶斯更新实现在线学习，其推断路线与本文基于变分推断（ELBO）的OSVGP有本质区别，可
 作为非变分在线稀疏GP的代表性基线；ASGP方法虽源于变分稀疏GP框架，但本文所采用的为其不更新超参数的快速版本，每次新样本到来时仅自适应更新诱导点集合而不执行推断
@@ -914,7 +912,7 @@ RMSE（0.0356）和MAE（0.0276）位居首位，NLL同样最优（-1.565），�
 值得指出的是，本实验中超参数未经专门优化，若进一步对核函数参数进行离线
 辨识，预测精度有望得到进一步提升。
 
-\subsection{总结}
+\section{本章小结}
 本章围绕高斯过程在线学习算法，从仿真数据与实车数据两个层面开展了系统性实验验证。
 首先，通过稀疏化与变分推断的对比实验表明，标准GP的预测精度最高，但稀疏方法在经
 过超参数与诱导点联合优化后，可在保持计算效率优势的同时大幅缩小与标准GP的性能差距，验证了稀疏近似框架的有效性。
