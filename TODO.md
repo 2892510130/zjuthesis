@@ -1,5 +1,7 @@
 # TODO
 
+- [ ] Rewrite the closed loop compare of different update rules.
+
 ## 待办（评审意见遗留）
 
 ### 内容与写作

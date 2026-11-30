@@ -69,7 +69,8 @@ $F_s = \{P_s; \mathbf{i}_s, \mathbf{j}_s\}$为依赖于曲线弧坐标$s$的坐�
     \end{cases}
 \end{equation}
 
-本文将名义模型的状态量设置为$x = (d, \theta_e, v, w)^\top$，分别是横向误差、航向角误差、线速度和角速度。控制量
+本文将名义模型的状态量设置为$x = (d, \theta_e, v, w)^\top$，分别是横向误差、航向角误差、线速度和角速度
+（此后统一用 $w$ 表示角速度，与前文式\eqref{eq:unicycle} 中的 $\omega$ 含义相同）。控制量
 为$u = (a, \delta)^\top$，分别是加速度和角加速度。通常可以直接将$P$设置为$P_m$，此时$(l_1, l_2) = (0, 0)$：
 \begin{equation}
     \dot{x} = 
@@ -224,10 +225,11 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
     C_{ex} = \begin{bmatrix}I&0&\ldots&\dots&0\\A_1&I&0&\ldots&0\\A_2A_1&A_2&I&\ldots&0\\\vdots&\vdots&\vdots&\ddots&0\\\prod_{i=1}^{p-1}A_i&\prod_{i=2}^{p-1}A_i&\ldots&A_{p-1}&I\end{bmatrix}\begin{bmatrix}C_0\\C_1\\ \vdots \\C_{p-2} \\ C_{p-1}\end{bmatrix}
 \end{equation}
 
-\autoref{equ:mpc_cost}中的代价函数经过线性化并替代可以写为\autoref{equ:condense}，
-最终可得到关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
-那么对于一个典型QP问题的结构，$J = \frac{1}{2} x^\top H x + f^\top x$，黑塞矩阵$H = B_{ex}^TQB_{ex}+R$，
-线性倾向$f^\top = (A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}^\top R$。
+\autoref{equ:mpc_cost}中的代价函数经过线性化并代入可以写为\autoref{equ:condense}，
+最终可得到只关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
+那么对于一个典型QP问题的结构，写成标准形式 $J = \frac{1}{2} u_{ex}^\top H u_{ex} + f^\top u_{ex}$，
+则黑塞矩阵 $H = 2(B_{ex}^TQB_{ex}+R)$，
+线性项系数 $f^\top = 2\left[(A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}^\top R\right]$。
 \begin{equation} \label{equ:condense}
     \begin{aligned}
         J &= (x_{ex} - x_{ref})^\top Q (x_{ex} - x_{ref}) + (u_{ex} - u_{ref})^\top R (u_{ex} - u_{ref}) \\
@@ -246,20 +248,22 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 
 实时迭代将每个采样周期的计算严格分为两个阶段：
 
-    准备阶段（Preparation Phase）：该阶段可视为前述condensing方法在实时优化中的具体应用。 
+\begin{itemize}
+    \item \textbf{准备阶段（Preparation Phase）}：该阶段可视为前述condensing方法在实时优化中的具体应用。
     在这个阶段，控制器利用上一个时刻已知的信息（上一时刻的控制序列$u_{guess}$和状态轨迹预测$x_{guess}$）作为参考轨迹的猜测值，
     提前对未来的非线性模型进行线性化，
     并执行condensing操作，将非线性问题“凝结”成一个标准的、只关于控制增量的QP问题。关键在于，这一步是在等待当前最新的状
     态测量值到来之前就完成的。
 
-    反馈阶段（Feedback Phase）：一旦最新的传感器数据（当前状态 $x_0$​）到达，控制器只需要做最后一步：将这个最新的状态代入已经准
+    \item \textbf{反馈阶段（Feedback Phase）}：一旦最新的传感器数据（当前状态 $x_0$）到达，控制器只需要做最后一步：将这个最新的状态代入已经准
     备好的QP问题中，快速求解，然后立即输出控制指令，这一步极大地缩短了从“感知”到“执行”的延迟。
+\end{itemize}
 
 具体而言，代价函数可以写为\cite{Gros_2020}
 \begin{equation} \label{equ:RTI}
     \begin{aligned}
         J &= (x_{ex} - x_{guess})^\top Q (x_{ex} - x_{guess}) + (u_{ex} - u_{guess})^\top R (u_{ex} - u_{guess}) \\
-        &+ 2 (x_{guess} - x_{ref})^\top Q (x_{ex} - x_{guess}) + (u_{guess} - u_{ref})^\top R (u_{ex} - u_{guess}) \\
+        &+ 2 (x_{guess} - x_{ref})^\top Q (x_{ex} - x_{guess}) + 2 (u_{guess} - u_{ref})^\top R (u_{ex} - u_{guess}) \\
         &= x_{ex}^\top Q x_{ex} - 2 x_{ref}^\top Q x_{ex} + u_{ex}^\top R u_{ex} - 2 u_{ref}^\top R u_{ex} + C \\
         &= u_{ex}^T(B_{ex}^TQB_{ex}+R)u_{ex}+2\left[(A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}R\right]u_{ex} + C
     \end{aligned}
@@ -280,7 +284,7 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
         u_{min} \\ u_{min}\\\vdots \\u_{min}
     \end{bmatrix} 
     \leq 
-    \begin{bmatrix}u_{0} \\ u_{1}\\\vdots \\u_{n-1}
+    \begin{bmatrix}u_{0} \\ u_{1}\\\vdots \\u_{p-1}
     \end{bmatrix} 
     \leq 
     \begin{bmatrix}u_{max} \\ u_{max}\\\vdots \\u_{max}
@@ -294,13 +298,13 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
         \Delta u_{min} \\ \Delta  u_{min} \\ \vdots \\ \Delta u_{min}
     \end{bmatrix} 
     \leq 
-    \begin{bmatrix}  \Delta u_{0}  \\  \Delta  u_{1} \\ \vdots \\  \Delta u_{n-2} 
+    \begin{bmatrix}  \Delta u_{0}  \\  \Delta  u_{1} \\ \vdots \\  \Delta u_{p-2} 
     \end{bmatrix} 
     \leq 
     \begin{bmatrix}\Delta  u_{max} \\ \Delta  u_{max}\\ \vdots \\ \Delta  u_{max}
     \end{bmatrix} = b_U^g
 \end{equation}
-其中$\Delta u_{i} = u_{i+1} - u_{i}$。
+其中$\Delta u_{i} = u_{i+1} - u_{i}$（共 $p-1$ 项）。
 
 \subsection{MPC在自动驾驶中的应用}
 
@@ -408,7 +412,7 @@ $y \sim \mathcal N(0, K + \sigma_n^2 I)$。
     \sigma_f^2
     \exp
     \left(
-    -\frac{(x-x')^2}{2l^2}
+    -\frac{\lVert x-x'\rVert^2}{2l^2}
     \right)
 \end{equation}
 
@@ -422,11 +426,11 @@ k(x,x') =
 \sigma_f^2
 \frac{2^{1-\nu}}{\Gamma(\nu)}
 \left(
-\frac{\sqrt{2\nu}|x-x'|}{l}
+\frac{\sqrt{2\nu}\lVert x-x'\rVert}{l}
 \right)^\nu
 K_\nu
 \left(
-\frac{\sqrt{2\nu}|x-x'|}{l}
+\frac{\sqrt{2\nu}\lVert x-x'\rVert}{l}
 \right)
 \end{equation}
 
@@ -441,7 +445,7 @@ k(x,x') =
 \sigma_f^2
 \exp
 \left(
--\frac{2\sin^2(\pi |x-x'| / p)}{l^2}
+-\frac{2\sin^2(\pi \lVert x-x'\rVert / T_p)}{l^2}
 \right)
 \end{equation}
 
@@ -452,8 +456,8 @@ k(x,x') =
 在实际应用中，还可以通过核函数加法或乘法构造更加复杂的核结构，
 以描述多种不同特性的组合。
 
-如果对回归量的不同维度取不同的长度系数$l$，就构成自相关决定量（Automatic relevance determination，ARD），
-通过优化自动决定哪些维度更重要，并予以相应赋值。
+如果对回归量的不同维度取不同的长度尺度$l_d$，就构成自动相关性判定（Automatic Relevance Determination，ARD）：
+优化过程会为与输出相关性较弱的维度分配较大的长度尺度，从而自动衡量各维度的重要程度。
 
 本文中使用的是基于ARD的平方指数核，因其对函数光滑性的灵活控制而非常适合自动驾驶场景
 下的车辆动力学建模。
@@ -519,8 +523,7 @@ K_y = K_{ff} + \sigma_n^2 I
 \subsection{高斯过程回归的优势}
 GPR 在工程应用中具备若干显著优势。首先，它能够在小样本条件下实现有效学习——由于高斯过程先验编码了函数的平滑性假设，在训练数据有
 限时仍可给出合理的插值与外推预测，而非陷入过拟合。其次，作为贝叶斯方法，GPR 输出的不仅是点预测，还包含完整的后验不确定性估计：
-\autoref{equ:gpr_intro2} 中的后验协方差 $\Sigma^*
-$量化了预测的置信程度，这在安全关键的控制系统中尤为重要，因为它允许决策者在不确定性较高的区域采取更为保守的策略。最后，核函
+\autoref{equ:gpr_intro2} 中的后验协方差 $\Sigma^*$ 量化了预测的置信程度，这在安全关键的控制系统中尤为重要，因为它允许决策者在不确定性较高的区域采取更为保守的策略。最后，核函
 数的灵活选择赋予了 GPR 建模各类非线性函数关系的能力，无论是光滑的动力学响应（SE 核）、有限可微的物理过程（Matérn 核），还是复
 合型结构，均可通过核函数设计加以适配。
 
