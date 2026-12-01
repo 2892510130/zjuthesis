@@ -227,9 +227,15 @@ $\mathcal{X}$ 和 $\mathcal{U}$ 分别为状态约束集和控制输入约束集
 
 \autoref{equ:mpc_cost}中的代价函数经过线性化并代入可以写为\autoref{equ:condense}，
 最终可得到只关于$u_{ex}$的式子，$x_{ex}$被浓缩掉了。
-那么对于一个典型QP问题的结构，写成标准形式 $J = \frac{1}{2} u_{ex}^\top H u_{ex} + f^\top u_{ex}$，
-则黑塞矩阵 $H = 2(B_{ex}^TQB_{ex}+R)$，
-线性项系数 $f^\top = 2\left[(A_{ex}x_0+ C_{ex}-x_{ref})^TQB_{ex}-U_{ref}^\top R\right]$。
+那么对于一个典型QP问题的结构，可以写成标准形式
+\begin{equation}
+    J = \frac{1}{2} u_{ex}^\top H u_{ex} + f^\top u_{ex},
+\end{equation}
+其中黑塞矩阵与线性项系数分别为
+\begin{equation}
+    H = 2\left(B_{ex}^\top Q B_{ex} + R\right), \qquad
+    f = 2\left[\left(A_{ex}x_0 + C_{ex} - x_{ref}\right)^\top Q B_{ex} - U_{ref}^\top R\right].
+\end{equation}
 \begin{equation} \label{equ:condense}
     \begin{aligned}
         J &= (x_{ex} - x_{ref})^\top Q (x_{ex} - x_{ref}) + (u_{ex} - u_{ref})^\top R (u_{ex} - u_{ref}) \\
