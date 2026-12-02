@@ -88,15 +88,15 @@ $f_{\mathrm{learning}} = f_{\mathrm{true}} - f_{\mathrm{nominal}}$ 本质上是�
 \begin{equation} \label{equ:augmented_A}
     A_k = 
     \begin{bmatrix}
-        1 & v_k^r \mathrm{d}t & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-        -v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t & 0 & 0 & 0 & 0 & 0 \\
-        0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
-        0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
-        0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
-        0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+        1 & v_k^r \mathrm{d}t & 0 & 0 & 0 & 0 & 0 & \cdots & 0 \\
+        -v_k^r {c_k^r}^2 \mathrm{d}t & 1 & -c_k^r \mathrm{d}t & \mathrm{d}t & 0 & 0 & 0 & \cdots & 0 \\
+        0 & 0 & 1 & 0 & 0 & 0 & 0 & \cdots & 0 \\
+        0 & 0 & 0 & 1 & 0 & 0 & 0 & \cdots & 0 \\
+        0 & 0 & 1 & 0 & 0 & 0 & 0 & \cdots & 0 \\
+        0 & 0 & 0 & 1 & 0 & 0 & 0 & \cdots & 0 \\
         \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \vdots \\
-        0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
-        0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 \\
+        0 & 0 & 0 & 0 & 0 & 1 & 0 & \cdots & 0 \\
+        0 & 0 & 0 & 0 & 0 & 0 & 1 & \cdots & 0 \\
     \end{bmatrix} \in \mathbb{R}^{4T \times 4T}
 \end{equation}
 
@@ -1217,8 +1217,8 @@ AGV 沿固定的参考轨迹行驶，该轨迹由一段约 3\,m 的三阶贝塞�
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{gpmpc/fig1_control_accuracy.pdf}
-    \caption{两种工况下各方法的控制精度对比：上排为平均横向误差，下排为平均航向误差；
-             左列为 50\,ms 通信延迟，右列为单侧驱动力不足，纵轴均为对数坐标。}
+    \caption{两种工况下各方法的控制精度对比：上排为平均横向误差（mm），下排为平均航向误差
+             （$\times10^{-3}$\,rad）；左列为 50\,ms 通信延迟，右列为单侧驱动力不足。}
     \label{fig:ctrl_acc}
 \end{figure}
  
@@ -1422,7 +1422,7 @@ $\omega$ 方向（18\%\textasciitilde43\%），
 核带宽与工况匹配时纯递推即可恢复，明显失配时才必须借助诱导点扩充。
 实时性方面，实车各配置平均 13.1--16.5\,ms、95\% 分位不超过 31.2\,ms，在 20\,Hz 控制频率下留有余量。
 
-综合来看，本文方法的特点不在于某一项指标的绝对领先，而在于**用尽可能轻的结构同时满足精度、在线适应与实时性三项约束**：
+综合来看，本文方法的特点不在于某一项指标的绝对领先，而在于\textbf{用尽可能轻的结构同时满足精度、在线适应与实时性三项约束}：
 残差补偿借助线性时变结构进入 MPC，不确定性以解析传播进入代价与约束，模型则通过 $\mathcal{O}(M^2)$ 的秩一递推在闭环内持续修正。
 需要指出的是，跨域场景下几何方向变化引起的残差结构差异尚未被完全刻画，
 扩充机制的必要性也取决于先验与目标工况的接近程度，并非在所有情形下都能带来收益。
